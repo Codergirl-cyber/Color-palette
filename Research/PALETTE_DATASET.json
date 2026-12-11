@@ -1,0 +1,174 @@
+{
+  "schema_version": "1.0",
+  "source_note": "Illustrative role palettes and color-engine guidance based on examples in the supplied Color Theory Research for Palette. HEX values are source examples, not a validated exhaustive palette library.",
+  "generation_model": {
+    "space": "OKLCH",
+    "export_space": "sRGB HEX",
+    "gamut_mapping": "Reduce chroma at fixed lightness and hue until the color is in sRGB gamut.",
+    "contrast_validation": "Exact WCAG sRGB relative luminance; see ACCESSIBILITY_RULES.md"
+  },
+  "schemes": [
+    {
+      "id": "analogous",
+      "hue_offsets": [
+        -30,
+        0,
+        30
+      ],
+      "usage": "Related surfaces and restrained supporting roles."
+    },
+    {
+      "id": "complementary",
+      "hue_offsets": [
+        0,
+        180
+      ],
+      "usage": "Use the opposing hue mainly as a small accent."
+    },
+    {
+      "id": "triadic",
+      "hue_offsets": [
+        0,
+        120,
+        240
+      ],
+      "usage": "Keep one dominant hue; soften the other roles."
+    },
+    {
+      "id": "split-complementary",
+      "hue_offsets": [
+        0,
+        150,
+        210
+      ],
+      "usage": "Use one dominant hue and restrained warm/secondary accents."
+    },
+    {
+      "id": "tetradic-square",
+      "hue_offsets": [
+        0,
+        90,
+        180,
+        270
+      ],
+      "usage": "Advanced option; reduce secondary chroma and area."
+    },
+    {
+      "id": "tetradic-rectangle",
+      "hue_offsets": [
+        0,
+        60,
+        180,
+        240
+      ],
+      "usage": "Advanced option; preserve clear role hierarchy."
+    }
+  ],
+  "examples": [
+    {
+      "id": "cool-blue-warm-accent",
+      "name": "Cool blue with warm accent",
+      "source_example": true,
+      "roles": {
+        "background": "#F7FAFE",
+        "primary": "#0061BE",
+        "accent": "#DC7100"
+      },
+      "source_reported_contrast": {
+        "primary_on_background": "5.81:1",
+        "accent_on_background": "3.13:1"
+      },
+      "notes": "Accent contrast is below the normal-text 4.5:1 threshold; do not use it for normal text on this background without rechecking/adjustment."
+    },
+    {
+      "id": "complementary-blue-amber",
+      "name": "Blue and amber complementary example",
+      "source_example": true,
+      "roles": {
+        "primary": "#005BB4",
+        "accent": "#B04D00",
+        "softAccent": "#CB8900",
+        "darkSurface": "#0F172A"
+      },
+      "source_reported_contrast": {
+        "primary_on_white": "6.66:1",
+        "accent_on_white": "5.37:1",
+        "softAccent_on_darkSurface": "6.05:1"
+      },
+      "notes": "Use the warm colors as supporting accents rather than giving all hues equal area."
+    },
+    {
+      "id": "analogous-blue",
+      "name": "Analogous blue family",
+      "source_example": true,
+      "roles": {
+        "secondary": "#00707E",
+        "primary": "#00629D",
+        "softContainer": "#CAD7FA",
+        "darkSurface": "#0F172A"
+      },
+      "source_reported_contrast": {
+        "secondary_on_background": "5.55:1",
+        "primary_on_white": "6.49:1",
+        "softContainer_on_darkSurface": "12.42:1"
+      },
+      "notes": "The source's example reports these ratios for its specified pairings; validate again in the app."
+    },
+    {
+      "id": "triadic-blue-coral-mint",
+      "name": "Blue, coral and mint triadic example",
+      "source_example": true,
+      "roles": {
+        "primary": "#274FBE",
+        "softContainer": "#CAE7CA",
+        "accent": "#C13C3B",
+        "white": "#FFFFFF",
+        "darkSurface": "#0F172A"
+      },
+      "source_reported_contrast": {
+        "primary_on_white": "7.12:1",
+        "softContainer_on_darkSurface": "13.43:1",
+        "accent_on_white": "5.28:1"
+      },
+      "notes": "Use mint as a soft container, coral as a limited CTA/accent, and blue as dominant."
+    },
+    {
+      "id": "split-blue-burnt-orange-olive",
+      "name": "Blue, burnt orange and olive split-complementary",
+      "source_example": true,
+      "roles": {
+        "primary": "#005BB4",
+        "accent": "#BD4D00",
+        "softContainer": "#E7E4B6",
+        "darkSurface": "#0F172A"
+      },
+      "source_reported_contrast": {
+        "primary_on_white": "6.66:1",
+        "accent_on_white": "4.97:1",
+        "softContainer_on_darkSurface": "13.75:1"
+      },
+      "notes": "Use clear hierarchy; do not give all hues equal saturation or visual area."
+    },
+    {
+      "id": "tetradic-blue-purple-amber-green",
+      "name": "Blue, purple, amber and green tetradic example",
+      "source_example": true,
+      "roles": {
+        "primary": "#005BB4",
+        "secondary": "#854F9C",
+        "warmContainer": "#F3D6AF",
+        "status": "#487C25"
+      },
+      "notes": "Source example gives role colors but no complete contrast matrix. Calculate every actual foreground/background pair before use."
+    }
+  ],
+  "role_guidance": {
+    "background": "Large quiet canvas; often neutral or low-chroma.",
+    "surface": "Tonal distinction from canvas; validate text against this surface.",
+    "primary": "Main action/brand emphasis.",
+    "secondary": "Supporting emphasis; lower visual dominance than primary.",
+    "accent": "Small focal emphasis; do not assume it is suitable for text.",
+    "textPrimary": "Choose by exact contrast calculation against each surface.",
+    "textSecondary": "Must still meet the applicable text threshold; muted does not mean inaccessible."
+  }
+}

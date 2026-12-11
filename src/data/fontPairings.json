@@ -1,0 +1,822 @@
+{
+  "schemaVersion": "1.0",
+  "source": {
+    "document": "Research/FONT_PAIRINGS.json",
+    "note": "30 curated font pairings from the supplied Palette research pack.",
+    "verified": false
+  },
+  "fontMetadata": {
+    "availability": "unverified",
+    "weights": "unverified",
+    "variableAxes": "unverified",
+    "licenses": "unverified",
+    "googleFontsUrls": "unverified",
+    "loadingStrategy": "not-verified"
+  },
+  "items": [
+    {
+      "id": "FP-01",
+      "headingFont": "Playfair Display",
+      "bodyFont": "Inter",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "editorial blog",
+        "fashion/lifestyle magazine",
+        "portfolio",
+        "boutique brand"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Classic editorial contrast; Inter is used for clear body and UI copy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-02",
+      "headingFont": "Merriweather",
+      "bodyFont": "Source Sans 3",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "blog",
+        "journalism",
+        "documentation",
+        "education"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Sturdy serif headings with an open humanist sans-serif for body and UI.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-03",
+      "headingFont": "Lora",
+      "bodyFont": "Plus Jakarta Sans",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "creative portfolio",
+        "wellness",
+        "lifestyle",
+        "modern blog"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Warm, organic serif headings with structured sans-serif body text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-04",
+      "headingFont": "Libre Baskerville",
+      "bodyFont": "Work Sans",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "blog",
+        "cultural site",
+        "newsletter",
+        "publication"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Traditional bookish headings paired with straightforward web utility.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-05",
+      "headingFont": "Fraunces",
+      "bodyFont": "DM Sans",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "artisan ecommerce",
+        "creative studio",
+        "food/hospitality",
+        "landing page"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Expressive soft-serif headlines with clean body and interface labels.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-06",
+      "headingFont": "Bitter",
+      "bodyFont": "Roboto",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "tech blog",
+        "product landing page",
+        "knowledge base",
+        "SaaS marketing"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Sturdy slab-serif headings paired with familiar UI/body text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-07",
+      "headingFont": "Cormorant Garamond",
+      "bodyFont": "Open Sans",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "portfolio",
+        "editorial lookbook",
+        "hospitality",
+        "cultural site"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Delicate classical headings with open, neutral body text; keep heading size generous.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-08",
+      "headingFont": "Newsreader",
+      "bodyFont": "Inter",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "digital publication",
+        "research blog",
+        "portfolio",
+        "media"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Editorial heading character with clean interface and supporting text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-09",
+      "headingFont": "Roboto Slab",
+      "bodyFont": "Roboto",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "SaaS docs",
+        "student project",
+        "technical blog",
+        "product site"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Shared design lineage gives consistency while serif/sans roles remain distinct.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-10",
+      "headingFont": "Crimson Pro",
+      "bodyFont": "Lato",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "blog",
+        "portfolio",
+        "education",
+        "indie ecommerce"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Book-style headings with friendly, readable body text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-26",
+      "headingFont": "Cinzel",
+      "bodyFont": "Lato",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "luxury/heritage",
+        "architecture portfolio",
+        "legal/cultural portfolio"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Classical display capitals for short titles; Lato carries readable body and UI text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-27",
+      "headingFont": "Pacifico",
+      "bodyFont": "DM Sans",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "cafe/bakery",
+        "lifestyle blog",
+        "creative site",
+        "boutique brand"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Script is restricted to short display accents; DM Sans handles readable copy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-28",
+      "headingFont": "JetBrains Mono",
+      "bodyFont": "Inter",
+      "pairingType": "Monospace + Sans-Serif",
+      "recommendedCategories": [
+        "developer documentation",
+        "SaaS dev tools",
+        "coding project",
+        "technical blog"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Technical headings/labels with proportional body text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-29",
+      "headingFont": "Playfair Display",
+      "bodyFont": "Source Sans 3",
+      "pairingType": "Serif + Sans-Serif",
+      "recommendedCategories": [
+        "blog",
+        "portfolio",
+        "ecommerce storytelling",
+        "publication"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Editorial serif headlines with humanist sans-serif reading flow.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-30",
+      "headingFont": "Space Grotesk",
+      "bodyFont": "JetBrains Mono",
+      "pairingType": "Sans-Serif + Monospace",
+      "recommendedCategories": [
+        "developer dashboard",
+        "API docs",
+        "technical portfolio",
+        "engineering project"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Distinctive headings with monospace for structured technical content; use proportional body for long prose.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-11",
+      "headingFont": "Poppins",
+      "bodyFont": "Inter",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "SaaS landing page",
+        "student project",
+        "startup",
+        "web app"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Geometric headings provide presence while Inter supports small UI and body copy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-12",
+      "headingFont": "Montserrat",
+      "bodyFont": "Open Sans",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "landing page",
+        "ecommerce",
+        "agency",
+        "student portfolio"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Wide geometric headlines with scan-friendly paragraph and product text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-13",
+      "headingFont": "Space Grotesk",
+      "bodyFont": "Inter",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "developer tools",
+        "AI/tech landing page",
+        "portfolio",
+        "SaaS"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Distinctive heading proportions add character; Inter supports dense UI copy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-14",
+      "headingFont": "Plus Jakarta Sans",
+      "bodyFont": "Source Sans 3",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "SaaS dashboard",
+        "product marketing",
+        "ecommerce",
+        "student project"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Confident headings with humanist body proportions for comfortable reading.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-15",
+      "headingFont": "Outfit",
+      "bodyFont": "Work Sans",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "landing page",
+        "portfolio",
+        "consumer app",
+        "student project"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Geometric headlines paired with balanced body letterforms.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-16",
+      "headingFont": "Manrope",
+      "bodyFont": "Inter",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "SaaS dashboard",
+        "fintech",
+        "productivity tool",
+        "landing page"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Slightly rounded heading forms with clear interface hierarchy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-17",
+      "headingFont": "Raleway",
+      "bodyFont": "Roboto",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "portfolio",
+        "service business",
+        "landing page",
+        "lifestyle site"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Airy headline styling with dependable body text; avoid thin Raleway at small sizes.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-18",
+      "headingFont": "Rubik",
+      "bodyFont": "Noto Sans",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "internationalized app",
+        "education",
+        "SaaS",
+        "blog"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Rounded headings with broad script coverage and neutral body legibility.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-19",
+      "headingFont": "Oswald",
+      "bodyFont": "Lato",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "sports/event site",
+        "landing page",
+        "promotional banner",
+        "blog"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Condensed headings contrast with open body proportions; keep titles concise.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-20",
+      "headingFont": "Syne",
+      "bodyFont": "Inter",
+      "pairingType": "Sans-Serif + Sans-Serif",
+      "recommendedCategories": [
+        "creative portfolio",
+        "design studio",
+        "exhibition",
+        "experimental landing page"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Art-directed short titles balanced by readable navigation and body copy.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-21",
+      "headingFont": "Bebas Neue",
+      "bodyFont": "Open Sans",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "landing page",
+        "event",
+        "fitness/media",
+        "campaign"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Tall condensed display capitals for short headlines; Open Sans handles body and UI.",
+      "recommendedHeadingWeights": [
+        400
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-22",
+      "headingFont": "Abril Fatface",
+      "bodyFont": "Work Sans",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "fashion/beauty ecommerce",
+        "editorial feature",
+        "portfolio"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Dramatic display serif focal points balanced by even-toned body text.",
+      "recommendedHeadingWeights": [
+        400
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-23",
+      "headingFont": "Anton",
+      "bodyFont": "Roboto",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "landing page",
+        "promotion",
+        "gaming/media",
+        "event"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Heavy condensed short headlines with neutral, legible body text.",
+      "recommendedHeadingWeights": [
+        400
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-24",
+      "headingFont": "Fredoka",
+      "bodyFont": "Nunito",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "student project",
+        "education/kids",
+        "learning app",
+        "community site"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Rounded playful headings with balanced rounded body text.",
+      "recommendedHeadingWeights": [
+        600,
+        700
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    },
+    {
+      "id": "FP-25",
+      "headingFont": "Righteous",
+      "bodyFont": "Inter",
+      "pairingType": "Display + Sans-Serif",
+      "recommendedCategories": [
+        "creative portfolio",
+        "indie games/music",
+        "culture site",
+        "themed landing page"
+      ],
+      "personality": "Design convention; subjective/context-dependent",
+      "whyItWorks": "Retro-futuristic short headings with clean modern UI copy.",
+      "recommendedHeadingWeights": [
+        400
+      ],
+      "recommendedBodyWeights": [
+        400,
+        500
+      ],
+      "warnings": [
+        "Check the family's actual available weights before requesting them.",
+        "Do not use display/script fonts for long body paragraphs."
+      ],
+      "fontMetadataVerified": false
+    }
+  ]
+}

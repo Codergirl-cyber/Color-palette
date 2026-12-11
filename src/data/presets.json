@@ -1,0 +1,62 @@
+{
+  "schemaVersion": "1.0",
+  "source": {
+    "documents": [
+      "Research/IMPLEMENTATION_GUIDE.md",
+      "Research/TYPOGRAPHY_RULES.md",
+      "Research/DESIGN_SYSTEM_RULES.md"
+    ],
+    "verified": false
+  },
+  "projectContexts": [
+    "landing-page",
+    "saas-dashboard",
+    "portfolio",
+    "blog",
+    "ecommerce",
+    "student-project"
+  ],
+  "moods": [
+    "calm",
+    "bold",
+    "minimal",
+    "playful",
+    "elegant",
+    "earthy"
+  ],
+  "typographyRoles": {
+    "display": "Short, prominent display copy",
+    "h1": "Primary page heading",
+    "h2": "Major section heading",
+    "h3": "Subsection heading",
+    "h4": "Minor heading",
+    "bodyLead": "Introduction or emphasized lead paragraph",
+    "body": "Default long-form copy",
+    "uiLabel": "Interface labels and metadata",
+    "button": "Action and control labels",
+    "caption": "Small supporting copy",
+    "metadata": "Technical or descriptive information",
+    "code": "Code, terminal output, IDs, and technical values"
+  },
+  "typographyDefaults": {
+    "bodySizeRem": 1,
+    "bodyWeight": 400,
+    "bodyLineHeight": [1.4, 1.6],
+    "headingWeight": [600, 700],
+    "headingLineHeight": [1.1, 1.25],
+    "bodyMeasureCh": 65
+  },
+  "fallbackStacks": {
+    "sans": "system-ui, Arial, sans-serif",
+    "serif": "Georgia, serif",
+    "monospace": "ui-monospace, Consolas, monospace"
+  },
+  "contextNotes": {
+    "landing-page": "Strong heading/body contrast, concise headings, and clear CTA hierarchy.",
+    "saas-dashboard": "Compact but legible labels, clear data/action distinction, and tabular numerals.",
+    "portfolio": "Expressive display framing is acceptable; keep navigation and descriptions readable.",
+    "blog": "Prioritize body comfort, line-height, line measure, and section breaks.",
+    "ecommerce": "Clear product title, price, and specification hierarchy; avoid tiny badges.",
+    "student-project": "Start with a simple two- or three-tier type system."
+  }
+}

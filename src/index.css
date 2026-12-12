@@ -1,7 +1,5 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Lora:wght@400;500;600&family=Manrope:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&family=Space+Grotesk:wght@400;500;600&display=swap');
-
 :root {
-  font-family: 'DM Sans', Arial, sans-serif;
+  font-family: var(--font-body);
   color: #29332e;
   background: #f7f6f1;
   font-synthesis: none;
@@ -15,7 +13,10 @@
   --ink: #29332e;
   --line: #e8e5dc;
   --terracotta: #b57d5f;
-  --font-editorial: 'Lora', Georgia, serif;
+  --font-heading: Georgia, 'Times New Roman', serif;
+  --font-body: system-ui, Arial, sans-serif;
+  --font-code: ui-monospace, Consolas, monospace;
+  --font-editorial: var(--font-heading);
 }
 
 * { box-sizing: border-box; }
@@ -26,6 +27,12 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
+}
+
+main {
+  font-family: var(--type-body-family, var(--font-body));
+  font-size: var(--type-body-size, 1rem);
+  line-height: var(--type-body-line-height, 1.5);
 }
 
 button,

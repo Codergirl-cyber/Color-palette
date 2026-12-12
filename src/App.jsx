@@ -1,6 +1,11 @@
 import { useMemo, useState } from 'react'
+import fontPairings from './data/fontPairings.json'
 import presets from './data/presets.json'
 import { generatePalette } from './utils/color/index.js'
+import {
+  createTypographyTokens,
+  getPairingsForContext,
+} from './utils/typography/typography.js'
 import './App.css'
 
 const schemeLabels = {
@@ -23,11 +28,17 @@ const roleLabels = {
   border: 'Border',
 }
 
-const pairings = [
-  { heading: 'Playfair Display', body: 'DM Sans', style: 'Expressive & balanced' },
-  { heading: 'Space Grotesk', body: 'Source Sans 3', style: 'Sharp & considered' },
-  { heading: 'Lora', body: 'Manrope', style: 'Warm & editorial' },
-  { heading: 'DM Sans', body: 'Lora', style: 'Clean & contemporary' },
+const typographyRoleSamples = [
+  { role: 'display', label: 'Display', text: 'Good choices' },
+  { role: 'h1', label: 'H1', text: 'Page heading' },
+  { role: 'h2', label: 'H2', text: 'Section heading' },
+  { role: 'h3', label: 'H3', text: 'Subsection' },
+  { role: 'h4', label: 'H4', text: 'Small heading' },
+  { role: 'bodyLead', label: 'Body lead', text: 'An introductory sentence for your project.' },
+  { role: 'body', label: 'Body', text: 'Comfortable text for longer reading.' },
+  { role: 'uiLabel', label: 'UI label / button', text: 'SAVE CHANGES' },
+  { role: 'caption', label: 'Caption / metadata', text: 'Supporting detail · 12:45 PM' },
+  { role: 'code', label: 'Code', text: 'const color = "#52645A"' },
 ]
 
 function ArrowIcon({ diagonal = false }) {
@@ -81,7 +92,7 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
   )
 }
 
-function WebsitePreview({ palette, pairing }) {
+function WebsitePreview({ palette }) {
   const previewStyle = {
     '--preview-ink': palette.text.hex,
     '--preview-primary': palette.primary.hex,
@@ -91,8 +102,6 @@ function WebsitePreview({ palette, pairing }) {
     '--preview-surface': palette.surface.hex,
     '--preview-muted': palette.mutedText.hex,
     '--preview-border': palette.border.hex,
-    '--preview-heading-font': `"${pairing.heading}", Georgia, serif`,
-    '--preview-body-font': `"${pairing.body}", Arial, sans-serif`,
   }
 
   return (
@@ -133,15 +142,27 @@ function App() {
   const [designContext, setDesignContext] = useState('landing-page')
   const [mood, setMood] = useState('calm')
   const [theme, setTheme] = useState('light')
+  const [selectedPairingId, setSelectedPairingId] = useState('FP-05')
   const [palette, setPalette] = useState(() => generatePalette({
     seed: '#527C78',
     scheme: 'analogous',
     designContext: 'landing-page',
   }))
   const [paletteError, setPaletteError] = useState('')
-  const [pairingIndex, setPairingIndex] = useState(0)
   const [notice, setNotice] = useState('')
-  const pairing = pairings[pairingIndex]
+  const recommendedPairings = useMemo(
+    () => getPairingsForContext(fontPairings, designContext),
+    [designContext]
+  )
+  const pairing = recommendedPairings.find(({ id }) => id === selectedPairingId)
+    ?? recommendedPairings[0]
+  const pairingIndex = recommendedPairings.findIndex(({ id }) => id === pairing.id)
+  const typographyTokens = useMemo(
+    () => createTypographyTokens(pairing, presets.fallbackStacks),
+    [pairing]
+  )
+  const fontMetadataVerified = typographyTokens.fontMetadataVerified &&
+    Object.values(fontPairings.fontMetadata).every((status) => status === 'verified')
   const activePalette = palette.variants[theme]
   const paletteColors = Object.entries(activePalette).map(([role, color]) => ({
     name: roleLabels[role],
@@ -155,11 +176,14 @@ function App() {
   const heroPalette = { ...displayPalette, colors: paletteColors.slice(0, 5) }
 
   const exportCss = useMemo(() => {
-    const variables = Object.entries(activePalette)
+    const colorVariables = Object.entries(activePalette)
       .map(([role, color]) => `  --color-${role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${color.hex};`)
       .join('\n')
-    return `:root {\n${variables}\n  --font-heading: "${pairing.heading}", sans-serif;\n  --font-body: "${pairing.body}", sans-serif;\n}`
-  }, [activePalette, pairing])
+    const typeVariables = Object.entries(typographyTokens.cssVariables)
+      .map(([property, value]) => `  ${property}: ${value};`)
+      .join('\n')
+    return `:root {\n${colorVariables}\n${typeVariables}\n}`
+  }, [activePalette, typographyTokens])
 
   function updatePalette(seed = seedColor, selectedScheme = scheme, context = designContext) {
     try {
@@ -187,11 +211,12 @@ function App() {
   }
 
   function explorePairing() {
-    setPairingIndex((current) => (current + 1) % pairings.length)
+    const nextIndex = (pairingIndex + 1) % recommendedPairings.length
+    setSelectedPairingId(recommendedPairings[nextIndex].id)
   }
 
   return (
-    <main id="top">
+    <main id="top" style={typographyTokens.cssVariables}>
       <nav className="site-nav" aria-label="Main navigation">
         <div className="nav-inner">
           <Brand />
@@ -332,15 +357,65 @@ function App() {
           <div className="type-card">
             <div className="type-sample">
               <span className="type-category">A GOOD PAIRING</span>
-              <h3 style={{ fontFamily: `"${pairing.heading}", Georgia, serif` }}>Ideas worth<br />staying for.</h3>
-              <p style={{ fontFamily: `"${pairing.body}", Arial, sans-serif` }}>The best things are made with intention. A little care goes a long way, and the details make all the difference.</p>
+              <h3 className="type-sample-heading">Ideas worth<br />staying for.</h3>
+              <p className="type-sample-lead">The best things are made with intention.</p>
+              <p className="type-sample-body">A little care goes a long way, and the details make all the difference.</p>
               <span className="type-sample-meta">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</span>
+              <div className="type-role-samples" role="group" aria-label="Typography role samples">
+                {typographyRoleSamples.map(({ role, label, text }) => {
+                  const roleTokens = typographyTokens.roles[role]
+                  const roleName = role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+                  return (
+                    <div className="type-role-sample" key={role}>
+                      <span>{label}</span>
+                      <p style={{
+                        fontFamily: `var(--type-${roleName}-family)`,
+                        fontSize: `var(--type-${roleName}-size)`,
+                        fontWeight: roleTokens.fontWeight,
+                        lineHeight: roleTokens.lineHeight,
+                        letterSpacing: roleTokens.letterSpacing,
+                      }}>
+                        {text}
+                      </p>
+                    </div>
+                  )
+                })}
+              </div>
             </div>
             <div className="type-details">
-              <span className="type-pairing-count">PAIRING 0{pairingIndex + 1} / 0{pairings.length}</span>
-              <div className="font-detail"><span>HEADLINE</span><strong>{pairing.heading}</strong><small>Medium · 500</small></div>
-              <div className="font-detail"><span>BODY</span><strong>{pairing.body}</strong><small>Regular · 400</small></div>
-              <div className="type-details-bottom"><span>{pairing.style}</span><button className="text-link" onClick={explorePairing}>Explore another <ArrowIcon /></button></div>
+              <span className="type-pairing-count">PAIRING {String(pairingIndex + 1).padStart(2, '0')} / {String(recommendedPairings.length).padStart(2, '0')}</span>
+              <label className="font-pairing-picker">
+                <span>Choose a pairing</span>
+                <select
+                  value={pairing.id}
+                  onChange={(event) => setSelectedPairingId(event.target.value)}
+                >
+                  {recommendedPairings.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.headingFont} + {item.bodyFont}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className="font-detail"><span>HEADING</span><strong>{pairing.headingFont}</strong><small>Dataset suggestion: {pairing.recommendedHeadingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
+              <div className="font-detail"><span>BODY</span><strong>{pairing.bodyFont}</strong><small>Dataset suggestion: {pairing.recommendedBodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
+              <div className="pairing-guidance">
+                <span>PERSONALITY</span>
+                <p>{pairing.personality}</p>
+                <span>WHY IT WORKS</span>
+                <p>{pairing.whyItWorks}</p>
+                <span>RECOMMENDED CATEGORIES</span>
+                <p>{pairing.recommendedCategories.join(' · ')}</p>
+              </div>
+              <p className="font-verification-note">
+                {fontMetadataVerified
+                  ? 'Font metadata is marked verified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'
+                  : 'Font availability, weights, licenses, and URLs are unverified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'}
+              </p>
+              <div className="type-details-bottom">
+                <span>{pairing.pairingType}</span>
+                <button className="text-link" onClick={explorePairing}>Explore another <ArrowIcon /></button>
+              </div>
             </div>
           </div>
         </div>
@@ -351,7 +426,7 @@ function App() {
           <SectionHeading number="03" eyebrow="IN CONTEXT" title="See the whole picture.">
             <p>A palette and type pairing, together in their natural habitat.</p>
           </SectionHeading>
-          <WebsitePreview palette={activePalette} pairing={pairing} />
+          <WebsitePreview palette={activePalette} />
         </div>
       </section>
 
@@ -368,7 +443,7 @@ function App() {
           <div className="code-card" aria-label="CSS variables preview">
             <div className="code-card-bar"><span><i /> YOUR DESIGN TOKENS</span><span>CSS</span></div>
             <pre><code>{exportCss}</code></pre>
-            <div className="code-card-footer"><span>Updates with your palette &amp; type</span><span>READY TO USE</span></div>
+            <div className="code-card-footer"><span>Updates with your palette &amp; pairing</span><span>READY TO USE</span></div>
           </div>
         </div>
       </section>

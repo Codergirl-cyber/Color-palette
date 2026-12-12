@@ -9,7 +9,16 @@ import {
   createTypographyTokens,
   getPairingsForContext,
 } from './utils/typography/typography.js'
+import { getDesignGuidance } from './utils/design/designGuidance.js'
+import { createDesignTokenCss } from './utils/design/exportTokens.js'
 import './App.css'
+
+const fallbackTypographyPairing = {
+  headingFont: 'Georgia',
+  bodyFont: 'system-ui',
+  pairingType: 'Serif + Sans-Serif',
+  fontMetadataVerified: false,
+}
 
 const schemeLabels = {
   analogous: 'Analogous',
@@ -95,7 +104,7 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
   )
 }
 
-function WebsitePreview({ palette }) {
+function WebsitePreview({ palette, designContext, mood }) {
   const previewStyle = {
     '--preview-ink': palette.text.hex,
     '--preview-primary': palette.primary.hex,
@@ -133,9 +142,37 @@ function WebsitePreview({ palette }) {
             <span className="art-label">OBJECTS FOR<br />SLOW DAYS — 01</span>
           </div>
         </div>
-        <div className="preview-footer"><span>Made with intention</span><span>01 — 04</span></div>
+        <div className="preview-footer">
+          <span>{mood} · {designContext.replace(/-/g, ' ')}</span>
+          <span>01 — 04</span>
+        </div>
       </div>
     </div>
+  )
+}
+
+function DesignGuidancePanel({ guidance }) {
+  return (
+    <details className="design-guidance">
+      <summary>
+        <span>Design-system guidance</span>
+        <span>{guidance.length} topics · recommendations, not grades</span>
+      </summary>
+      <p className="design-guidance-note">
+        Use these prompts with your brand, audience, and product requirements; automated guidance cannot replace design judgment.
+      </p>
+      <div className="design-guidance-grid">
+        {guidance.map(({ id, title, kind, recommendation }) => (
+          <article className="design-guidance-item" key={id}>
+            <span className={kind === 'review' ? 'guidance-kind guidance-review' : 'guidance-kind'}>
+              {kind === 'review' ? 'Review suggestion' : 'Guidance'}
+            </span>
+            <h3>{title}</h3>
+            <p>{recommendation}</p>
+          </article>
+        ))}
+      </div>
+    </details>
   )
 }
 
@@ -214,9 +251,15 @@ function App() {
   )
   const pairing = recommendedPairings.find(({ id }) => id === selectedPairingId)
     ?? recommendedPairings[0]
-  const pairingIndex = recommendedPairings.findIndex(({ id }) => id === pairing.id)
+    ?? null
+  const pairingIndex = pairing
+    ? recommendedPairings.findIndex(({ id }) => id === pairing.id)
+    : -1
   const typographyTokens = useMemo(
-    () => createTypographyTokens(pairing, presets.fallbackStacks),
+    () => createTypographyTokens(
+      pairing ?? fallbackTypographyPairing,
+      presets.fallbackStacks
+    ),
     [pairing]
   )
   const fontMetadataVerified = typographyTokens.fontMetadataVerified &&
@@ -225,6 +268,17 @@ function App() {
   const accessibilityReport = useMemo(
     () => getPaletteAccessibilityReport(activePalette),
     [activePalette]
+  )
+  const designGuidance = useMemo(
+    () => getDesignGuidance({
+      palette: activePalette,
+      projectContext: designContext,
+      mood,
+      pairing,
+      typographyTokens,
+      contextNotes: presets.contextNotes,
+    }),
+    [activePalette, designContext, mood, pairing, typographyTokens]
   )
   const paletteColors = Object.entries(activePalette).map(([role, color]) => ({
     name: roleLabels[role],
@@ -238,14 +292,11 @@ function App() {
   const heroPalette = { ...displayPalette, colors: paletteColors.slice(0, 5) }
 
   const exportCss = useMemo(() => {
-    const colorVariables = Object.entries(activePalette)
-      .map(([role, color]) => `  --color-${role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${color.hex};`)
-      .join('\n')
-    const typeVariables = Object.entries(typographyTokens.cssVariables)
-      .map(([property, value]) => `  ${property}: ${value};`)
-      .join('\n')
-    return `:root {\n${colorVariables}\n${typeVariables}\n}`
-  }, [activePalette, typographyTokens])
+    return createDesignTokenCss({
+      variants: palette.variants,
+      typographyVariables: typographyTokens.cssVariables,
+    })
+  }, [palette, typographyTokens])
 
   function updatePalette(seed = seedColor, selectedScheme = scheme, context = designContext) {
     try {
@@ -273,6 +324,7 @@ function App() {
   }
 
   function explorePairing() {
+    if (!pairing || recommendedPairings.length < 2) return
     const nextIndex = (pairingIndex + 1) % recommendedPairings.length
     setSelectedPairingId(recommendedPairings[nextIndex].id)
   }
@@ -417,70 +469,76 @@ function App() {
           <SectionHeading number="02" eyebrow="TYPE PAIRINGS" title="Words have a voice.">
             <p>Pair a confident headline with a body that’s a pleasure to read.</p>
           </SectionHeading>
-          <div className="type-card">
-            <div className="type-sample">
-              <span className="type-category">A GOOD PAIRING</span>
-              <h3 className="type-sample-heading">Ideas worth<br />staying for.</h3>
-              <p className="type-sample-lead">The best things are made with intention.</p>
-              <p className="type-sample-body">A little care goes a long way, and the details make all the difference.</p>
-              <span className="type-sample-meta">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</span>
-              <div className="type-role-samples" role="group" aria-label="Typography role samples">
-                {typographyRoleSamples.map(({ role, label, text }) => {
-                  const roleTokens = typographyTokens.roles[role]
-                  const roleName = role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
-                  return (
-                    <div className="type-role-sample" key={role}>
-                      <span>{label}</span>
-                      <p style={{
-                        fontFamily: `var(--type-${roleName}-family)`,
-                        fontSize: `var(--type-${roleName}-size)`,
-                        fontWeight: roleTokens.fontWeight,
-                        lineHeight: roleTokens.lineHeight,
-                        letterSpacing: roleTokens.letterSpacing,
-                      }}>
-                        {text}
-                      </p>
-                    </div>
-                  )
-                })}
+          {pairing ? (
+            <div className="type-card">
+              <div className="type-sample">
+                <span className="type-category">A GOOD PAIRING</span>
+                <h3 className="type-sample-heading">Ideas worth<br />staying for.</h3>
+                <p className="type-sample-lead">The best things are made with intention.</p>
+                <p className="type-sample-body">A little care goes a long way, and the details make all the difference.</p>
+                <span className="type-sample-meta">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</span>
+                <div className="type-role-samples" role="group" aria-label="Typography role samples">
+                  {typographyRoleSamples.map(({ role, label, text }) => {
+                    const roleTokens = typographyTokens.roles[role]
+                    const roleName = role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
+                    return (
+                      <div className="type-role-sample" key={role}>
+                        <span>{label}</span>
+                        <p style={{
+                          fontFamily: `var(--type-${roleName}-family)`,
+                          fontSize: `var(--type-${roleName}-size)`,
+                          fontWeight: roleTokens.fontWeight,
+                          lineHeight: roleTokens.lineHeight,
+                          letterSpacing: roleTokens.letterSpacing,
+                        }}>
+                          {text}
+                        </p>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+              <div className="type-details">
+                <span className="type-pairing-count">PAIRING {String(pairingIndex + 1).padStart(2, '0')} / {String(recommendedPairings.length).padStart(2, '0')}</span>
+                <label className="font-pairing-picker">
+                  <span>Choose a pairing</span>
+                  <select
+                    value={pairing.id}
+                    onChange={(event) => setSelectedPairingId(event.target.value)}
+                  >
+                    {recommendedPairings.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.headingFont} + {item.bodyFont}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <div className="font-detail"><span>HEADING</span><strong>{pairing.headingFont}</strong><small>Dataset suggestion: {pairing.recommendedHeadingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
+                <div className="font-detail"><span>BODY</span><strong>{pairing.bodyFont}</strong><small>Dataset suggestion: {pairing.recommendedBodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
+                <div className="pairing-guidance">
+                  <span>PERSONALITY</span>
+                  <p>{pairing.personality}</p>
+                  <span>WHY IT WORKS</span>
+                  <p>{pairing.whyItWorks}</p>
+                  <span>RECOMMENDED CATEGORIES</span>
+                  <p>{pairing.recommendedCategories.join(' · ')}</p>
+                </div>
+                <p className="font-verification-note">
+                  {fontMetadataVerified
+                    ? 'Font metadata is marked verified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'
+                    : 'Font availability, weights, licenses, and URLs are unverified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'}
+                </p>
+                <div className="type-details-bottom">
+                  <span>{pairing.pairingType}</span>
+                  <button className="text-link" onClick={explorePairing}>Explore another <ArrowIcon /></button>
+                </div>
               </div>
             </div>
-            <div className="type-details">
-              <span className="type-pairing-count">PAIRING {String(pairingIndex + 1).padStart(2, '0')} / {String(recommendedPairings.length).padStart(2, '0')}</span>
-              <label className="font-pairing-picker">
-                <span>Choose a pairing</span>
-                <select
-                  value={pairing.id}
-                  onChange={(event) => setSelectedPairingId(event.target.value)}
-                >
-                  {recommendedPairings.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.headingFont} + {item.bodyFont}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <div className="font-detail"><span>HEADING</span><strong>{pairing.headingFont}</strong><small>Dataset suggestion: {pairing.recommendedHeadingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
-              <div className="font-detail"><span>BODY</span><strong>{pairing.bodyFont}</strong><small>Dataset suggestion: {pairing.recommendedBodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
-              <div className="pairing-guidance">
-                <span>PERSONALITY</span>
-                <p>{pairing.personality}</p>
-                <span>WHY IT WORKS</span>
-                <p>{pairing.whyItWorks}</p>
-                <span>RECOMMENDED CATEGORIES</span>
-                <p>{pairing.recommendedCategories.join(' · ')}</p>
-              </div>
-              <p className="font-verification-note">
-                {fontMetadataVerified
-                  ? 'Font metadata is marked verified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'
-                  : 'Font availability, weights, licenses, and URLs are unverified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'}
-              </p>
-              <div className="type-details-bottom">
-                <span>{pairing.pairingType}</span>
-                <button className="text-link" onClick={explorePairing}>Explore another <ArrowIcon /></button>
-              </div>
-            </div>
-          </div>
+          ) : (
+            <p className="type-empty-state" role="status">
+              No curated font pairing matches this context. The preview is using the configured serif, sans-serif, and monospace fallback stacks.
+            </p>
+          )}
         </div>
       </section>
 
@@ -489,7 +547,12 @@ function App() {
           <SectionHeading number="03" eyebrow="IN CONTEXT" title="See the whole picture.">
             <p>A palette and type pairing, together in their natural habitat.</p>
           </SectionHeading>
-          <WebsitePreview palette={activePalette} />
+          <WebsitePreview
+            palette={activePalette}
+            designContext={designContext}
+            mood={mood}
+          />
+          <DesignGuidancePanel guidance={designGuidance} />
         </div>
       </section>
 
@@ -498,15 +561,15 @@ function App() {
           <div className="export-copy">
             <span className="section-number">04 / TAKE IT WITH YOU</span>
             <h2>Yours to make<br /><em>something with.</em></h2>
-            <p>Copy a tidy set of CSS variables and font declarations, ready for your next project.</p>
-            <button className="button button-light" onClick={() => copyToClipboard(exportCss, 'CSS variables copied to clipboard')}>
+            <p>Copy light and dark color tokens with your selected type scale and fallback stacks. Light is the default; set data-theme="dark" to use dark colors.</p>
+            <button className="button button-light" onClick={() => copyToClipboard(exportCss, 'Design tokens copied to clipboard')}>
               Copy CSS variables <span className="copy-icon" aria-hidden="true">⧉</span>
             </button>
           </div>
           <div className="code-card" aria-label="CSS variables preview">
             <div className="code-card-bar"><span><i /> YOUR DESIGN TOKENS</span><span>CSS</span></div>
             <pre><code>{exportCss}</code></pre>
-            <div className="code-card-footer"><span>Updates with your palette &amp; pairing</span><span>READY TO USE</span></div>
+            <div className="code-card-footer"><span>Light + dark colors · active type pairing</span><span>READY TO USE</span></div>
           </div>
         </div>
       </section>

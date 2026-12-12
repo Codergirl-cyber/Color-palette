@@ -534,6 +534,16 @@ button:hover .arrow-icon { transform: translateX(3px); }
   border: 1px solid #e7e3d9;
 }
 
+.type-empty-state {
+  margin: 0;
+  border: 1px solid #e7e3d9;
+  padding: 18px 20px;
+  color: #596057;
+  background: #f0eee7;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
 .type-sample {
   padding: 35px 43px 27px;
   background: #f0eee7;
@@ -745,6 +755,74 @@ button:hover .arrow-icon { transform: translateX(3px); }
   border: 1px solid var(--preview-border);
   background: var(--preview-paper);
   box-shadow: 0 15px 40px rgb(52 52 43 / 5%);
+}
+
+.design-guidance {
+  margin-top: 25px;
+  border-top: 1px solid #e1ded4;
+  color: #596057;
+  font-size: 10px;
+}
+
+.design-guidance > summary {
+  padding: 12px 0;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.design-guidance > summary span:last-child {
+  color: #77796f;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.design-guidance-note {
+  margin: 0 0 12px;
+  color: #77796f;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.design-guidance-grid {
+  margin-bottom: 15px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.design-guidance-item {
+  border: 1px solid #e6e2d8;
+  padding: 13px 14px;
+  background: var(--paper);
+}
+
+.guidance-kind {
+  color: #74776d;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.guidance-review { color: #8b623b; }
+
+.design-guidance-item h3 {
+  margin-top: 5px;
+  color: var(--ink);
+  font-family: var(--type-h4-family);
+  font-size: 14px;
+  font-weight: var(--type-h4-weight);
+  line-height: 1.25;
+}
+
+.design-guidance-item p {
+  margin-top: 6px;
+  color: #73756d;
+  font-size: 9px;
+  line-height: 1.55;
 }
 
 .preview-browser {
@@ -1011,6 +1089,7 @@ button:hover .arrow-icon { transform: translateX(3px); }
   .contrast-check { grid-template-columns: 1fr; gap: 5px; }
   .contrast-suggestion { grid-column: 1; }
   .type-card { grid-template-columns: 1fr; }
+  .design-guidance-grid { grid-template-columns: 1fr; }
   .type-sample { padding: 28px 25px 22px; }
   .type-details { padding: 25px; }
   .type-details-bottom { margin-top: 0; }

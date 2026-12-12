@@ -1,52 +1,27 @@
 import { useMemo, useState } from 'react'
+import presets from './data/presets.json'
+import { generatePalette } from './utils/color/index.js'
 import './App.css'
 
-const palettes = [
-  {
-    name: 'Coastal calm',
-    mood: 'Quiet confidence · 05 colors',
-    colors: [
-      { name: 'Ink', hex: '#203A3A' },
-      { name: 'Tide', hex: '#527C78' },
-      { name: 'Mist', hex: '#A8C2B8' },
-      { name: 'Sand', hex: '#E8DCC8' },
-      { name: 'Paper', hex: '#F7F5EF' },
-    ],
-  },
-  {
-    name: 'Sunday market',
-    mood: 'Warm & welcoming · 05 colors',
-    colors: [
-      { name: 'Olive', hex: '#3E4A36' },
-      { name: 'Leaf', hex: '#78866B' },
-      { name: 'Peach', hex: '#D99572' },
-      { name: 'Apricot', hex: '#E8B99A' },
-      { name: 'Cream', hex: '#F6F0E5' },
-    ],
-  },
-  {
-    name: 'After hours',
-    mood: 'A little more daring · 05 colors',
-    colors: [
-      { name: 'Midnight', hex: '#202B38' },
-      { name: 'Blue', hex: '#536E8A' },
-      { name: 'Lilac', hex: '#A9A0B4' },
-      { name: 'Blush', hex: '#D9A69A' },
-      { name: 'Chalk', hex: '#F4F0E9' },
-    ],
-  },
-  {
-    name: 'Field notes',
-    mood: 'Grounded & considered · 05 colors',
-    colors: [
-      { name: 'Moss', hex: '#34433A' },
-      { name: 'Fern', hex: '#718475' },
-      { name: 'Clay', hex: '#B7795E' },
-      { name: 'Linen', hex: '#D9CCB4' },
-      { name: 'Ivory', hex: '#F4F1E8' },
-    ],
-  },
-]
+const schemeLabels = {
+  analogous: 'Analogous',
+  complementary: 'Complementary',
+  triadic: 'Triadic',
+  'split-complementary': 'Split-complementary',
+  'tetradic-square': 'Tetradic square',
+  'tetradic-rectangle': 'Tetradic rectangle',
+}
+
+const roleLabels = {
+  background: 'Background',
+  surface: 'Surface',
+  primary: 'Primary',
+  secondary: 'Secondary',
+  accent: 'Accent',
+  text: 'Text',
+  mutedText: 'Muted text',
+  border: 'Border',
+}
 
 const pairings = [
   { heading: 'Playfair Display', body: 'DM Sans', style: 'Expressive & balanced' },
@@ -108,11 +83,14 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
 
 function WebsitePreview({ palette, pairing }) {
   const previewStyle = {
-    '--preview-ink': palette.colors[0].hex,
-    '--preview-primary': palette.colors[1].hex,
-    '--preview-soft': palette.colors[2].hex,
-    '--preview-warm': palette.colors[3].hex,
-    '--preview-paper': palette.colors[4].hex,
+    '--preview-ink': palette.text.hex,
+    '--preview-primary': palette.primary.hex,
+    '--preview-soft': palette.secondary.hex,
+    '--preview-warm': palette.accent.hex,
+    '--preview-paper': palette.background.hex,
+    '--preview-surface': palette.surface.hex,
+    '--preview-muted': palette.mutedText.hex,
+    '--preview-border': palette.border.hex,
     '--preview-heading-font': `"${pairing.heading}", Georgia, serif`,
     '--preview-body-font': `"${pairing.body}", Arial, sans-serif`,
   }
@@ -150,16 +128,52 @@ function WebsitePreview({ palette, pairing }) {
 }
 
 function App() {
-  const [paletteIndex, setPaletteIndex] = useState(0)
+  const [seedColor, setSeedColor] = useState('#527C78')
+  const [scheme, setScheme] = useState('analogous')
+  const [designContext, setDesignContext] = useState('landing-page')
+  const [mood, setMood] = useState('calm')
+  const [theme, setTheme] = useState('light')
+  const [palette, setPalette] = useState(() => generatePalette({
+    seed: '#527C78',
+    scheme: 'analogous',
+    designContext: 'landing-page',
+  }))
+  const [paletteError, setPaletteError] = useState('')
   const [pairingIndex, setPairingIndex] = useState(0)
   const [notice, setNotice] = useState('')
-  const palette = palettes[paletteIndex]
   const pairing = pairings[pairingIndex]
+  const activePalette = palette.variants[theme]
+  const paletteColors = Object.entries(activePalette).map(([role, color]) => ({
+    name: roleLabels[role],
+    hex: color.hex,
+  }))
+  const displayPalette = {
+    name: `${mood[0].toUpperCase()}${mood.slice(1)} · ${schemeLabels[scheme]}`,
+    mood: `${mood} · ${designContext}`,
+    colors: paletteColors,
+  }
+  const heroPalette = { ...displayPalette, colors: paletteColors.slice(0, 5) }
 
   const exportCss = useMemo(() => {
-    const variables = palette.colors.map((color) => `  --color-${color.name.toLowerCase()}: ${color.hex};`).join('\n')
+    const variables = Object.entries(activePalette)
+      .map(([role, color]) => `  --color-${role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)}: ${color.hex};`)
+      .join('\n')
     return `:root {\n${variables}\n  --font-heading: "${pairing.heading}", sans-serif;\n  --font-body: "${pairing.body}", sans-serif;\n}`
-  }, [palette, pairing])
+  }, [activePalette, pairing])
+
+  function updatePalette(seed = seedColor, selectedScheme = scheme, context = designContext) {
+    try {
+      const generated = generatePalette({
+        seed,
+        scheme: selectedScheme,
+        designContext: context,
+      })
+      setPalette(generated)
+      setPaletteError('')
+    } catch (error) {
+      setPaletteError(error instanceof Error ? error.message : 'Unable to generate a palette.')
+    }
+  }
 
   async function copyToClipboard(text, message) {
     try {
@@ -170,10 +184,6 @@ function App() {
       setNotice('Clipboard access unavailable. Please check your browser permissions.')
       window.setTimeout(() => setNotice(''), 4000)
     }
-  }
-
-  function regeneratePalette() {
-    setPaletteIndex((current) => (current + 1) % palettes.length)
   }
 
   function explorePairing() {
@@ -206,15 +216,15 @@ function App() {
           <div className="hero-caption"><span className="caption-line" /> A good place to begin, for makers of all kinds.</div>
         </div>
         <div className="hero-art">
-          <div className="hero-art-top"><span>PALETTE STUDY — 0{paletteIndex + 1}</span><span>CURATED COLOR</span></div>
+          <div className="hero-art-top"><span>PALETTE STUDY</span><span>{schemeLabels[scheme].toUpperCase()}</span></div>
           <PaletteSwatches
-            palette={palette}
+            palette={heroPalette}
             compact
             onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
           />
           <div className="hero-art-note">
             <span className="hero-note-index">01</span>
-            <span><strong>{palette.name}</strong><small>Colors with a little breathing room.</small></span>
+            <span><strong>{displayPalette.name}</strong><small>Colors with a little breathing room.</small></span>
             <span className="hero-art-arrow"><ArrowIcon diagonal /></span>
           </div>
           <div className="hero-art-stamp" aria-hidden="true">P.</div>
@@ -228,13 +238,88 @@ function App() {
           </SectionHeading>
           <div className="palette-card">
             <div className="palette-card-top">
-              <div><span className="palette-label">YOUR PALETTE</span><h3>{palette.name}</h3></div>
-              <button className="button button-outline" onClick={regeneratePalette}>
-                <span className="refresh-icon" aria-hidden="true">↻</span> Try another palette
+              <div><span className="palette-label">YOUR PALETTE</span><h3>{displayPalette.name}</h3></div>
+              <button className="button button-outline" onClick={() => updatePalette()}>
+                <span className="refresh-icon" aria-hidden="true">↻</span> Generate palette
               </button>
             </div>
-            <PaletteSwatches palette={palette} onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)} />
-            <div className="palette-card-bottom"><span>{palette.mood}</span><span>Click any color to copy its HEX value</span></div>
+            <div className="palette-controls">
+              <label>
+                <span>Seed color</span>
+                <input
+                  type="text"
+                  value={seedColor}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setSeedColor(value)
+                    updatePalette(value, scheme, designContext)
+                  }}
+                  aria-invalid={Boolean(paletteError)}
+                  aria-describedby={paletteError ? 'palette-error' : undefined}
+                  spellCheck="false"
+                  autoComplete="off"
+                />
+              </label>
+              <label>
+                <span>Color scheme</span>
+                <select
+                  value={scheme}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setScheme(value)
+                    updatePalette(seedColor, value, designContext)
+                  }}
+                >
+                  {Object.entries(schemeLabels).map(([value, label]) => (
+                    <option key={value} value={value}>{label}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>Project context</span>
+                <select
+                  value={designContext}
+                  onChange={(event) => {
+                    const value = event.target.value
+                    setDesignContext(value)
+                    updatePalette(seedColor, scheme, value)
+                  }}
+                >
+                  {presets.projectContexts.map((context) => (
+                    <option key={context} value={context}>{context.replace(/-/g, ' ')}</option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                <span>Mood</span>
+                <select value={mood} onChange={(event) => setMood(event.target.value)}>
+                  {presets.moods.map((value) => (
+                    <option key={value} value={value}>{value}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+            {paletteError && <p className="palette-error" id="palette-error" role="alert">{paletteError}</p>}
+            <PaletteSwatches
+              palette={displayPalette}
+              onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
+            />
+            <div className="palette-card-bottom">
+              <span>{displayPalette.mood.replace(/-/g, ' ')}</span>
+              <div className="palette-theme-toggle" role="group" aria-label="Preview theme">
+                {['light', 'dark'].map((value) => (
+                  <button
+                    key={value}
+                    type="button"
+                    aria-pressed={theme === value}
+                    onClick={() => setTheme(value)}
+                  >
+                    {value[0].toUpperCase()}{value.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <span>Click any color to copy its HEX value</span>
+            </div>
           </div>
         </div>
       </section>
@@ -266,7 +351,7 @@ function App() {
           <SectionHeading number="03" eyebrow="IN CONTEXT" title="See the whole picture.">
             <p>A palette and type pairing, together in their natural habitat.</p>
           </SectionHeading>
-          <WebsitePreview palette={palette} pairing={pairing} />
+          <WebsitePreview palette={activePalette} pairing={pairing} />
         </div>
       </section>
 

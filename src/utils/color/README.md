@@ -2,6 +2,25 @@
 
 These modules implement the Stage 2 conversion and accessibility utilities.
 
+## Palette generation
+
+`generatePalette({ seed, scheme, designContext })` returns semantic `light`
+and `dark` variants, each with `background`, `surface`, `primary`, `secondary`,
+`accent`, `text`, `mutedText`, and `border` colors. Each color contains a
+normalized sRGB `hex` and its corresponding `oklch` values. `schemeColors`
+exposes the researched hue offsets for the selected scheme.
+
+The seed is retained unchanged in visual value as `primary`; only HEX
+normalization is applied. The design context is returned as metadata and does
+not alter color generation. Context recommendations, contrast validation, and
+psychology are separate concerns.
+
+Supported schemes are `analogous`, `complementary`, `triadic`,
+`split-complementary`, `tetradic-square`, and `tetradic-rectangle`, using the
+offsets in `Research/PALETTE_DATASET.json`. Monochromatic is not included
+because it is not supported by the supplied research data. The generator does
+not claim its generated text/surface pairs pass WCAG contrast thresholds.
+
 ## Assumptions
 
 - HEX values may use an optional `#` and may be three or six digits; normalized

@@ -21,6 +21,17 @@ offsets in `Research/PALETTE_DATASET.json`. Monochromatic is not included
 because it is not supported by the supplied research data. The generator does
 not claim its generated text/surface pairs pass WCAG contrast thresholds.
 
+## Accessibility report
+
+`getPaletteAccessibilityReport(palette)` checks the representative text, UI,
+and meaningful-graphic foreground/background pairs used by the current preview.
+It returns each exact HEX
+pair, AA/AAA contrast result, semantic role labels, and summary counts. When a
+pair fails, it can return a closest passing foreground suggestion while
+preserving the background; suggestions never change the supplied palette.
+These checks do not model interactive states or establish full WCAG
+conformance.
+
 ## Assumptions
 
 - HEX values may use an optional `#` and may be three or six digits; normalized

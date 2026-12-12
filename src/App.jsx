@@ -1,7 +1,10 @@
 import { useMemo, useState } from 'react'
 import fontPairings from './data/fontPairings.json'
 import presets from './data/presets.json'
-import { generatePalette } from './utils/color/index.js'
+import {
+  generatePalette,
+  getPaletteAccessibilityReport,
+} from './utils/color/index.js'
 import {
   createTypographyTokens,
   getPairingsForContext,
@@ -136,6 +139,61 @@ function WebsitePreview({ palette }) {
   )
 }
 
+function AccessibilityReport({ report }) {
+  const { summary, checks } = report
+
+  return (
+    <details className="accessibility-report">
+      <summary>
+        <span>Contrast checks</span>
+        <span className="accessibility-report-counts">
+          AA pass {summary.aaPassed}/{summary.total} · AAA pass {summary.aaaPassed}/{summary.aaaTotal}
+        </span>
+      </summary>
+      <div className="accessibility-report-content">
+        <p className="accessibility-report-note">
+          Results cover the listed preview color pairs only; they do not establish full WCAG compliance.
+        </p>
+        <ul className="contrast-check-list">
+          {checks.map((check) => (
+            <li className="contrast-check" key={check.id}>
+              <div className="contrast-check-heading">
+                <strong>{check.label}</strong>
+                <span>{check.foregroundLabel} {check.foregroundHex} on {check.backgroundLabel} {check.backgroundHex}</span>
+              </div>
+              <div className="contrast-check-results">
+                <span className={check.result.passesAA ? 'contrast-pass' : 'contrast-fail'}>
+                  AA {check.result.passesAA ? 'Pass' : 'Fail'} · {check.result.ratio.toFixed(2)}:1
+                  {' '}(needs {check.result.threshold}:1)
+                </span>
+                {check.elementType === 'text' && (
+                  <span className={check.result.passesAAA ? 'contrast-pass' : 'contrast-fail'}>
+                    AAA {check.result.passesAAA ? 'Pass' : 'Fail'} · {check.result.ratio.toFixed(2)}:1
+                    {' '}(needs {check.result.aaaThreshold}:1)
+                  </span>
+                )}
+              </div>
+              {Object.entries(check.suggestions).map(([level, suggestion]) => (
+                <p className="contrast-suggestion" key={level}>
+                  {suggestion
+                    ? `Suggested ${level.toUpperCase()} foreground: ${suggestion.hex} (${suggestion.ratio.toFixed(2)}:1). This is only a suggestion; the active palette is unchanged.`
+                    : `No single foreground candidate meets ${level.toUpperCase()} with this background fixed.`}
+                </p>
+              ))}
+            </li>
+          ))}
+        </ul>
+        <p className="accessibility-report-warning">
+          Color must not be the only status cue; pair status with text, icons, or patterns. This preview has no status indicator to assess.
+        </p>
+        <p className="accessibility-report-note">
+          The preview does not model interactive controls, so hover, focus, active, and selected states are not checked.
+        </p>
+      </div>
+    </details>
+  )
+}
+
 function App() {
   const [seedColor, setSeedColor] = useState('#527C78')
   const [scheme, setScheme] = useState('analogous')
@@ -164,6 +222,10 @@ function App() {
   const fontMetadataVerified = typographyTokens.fontMetadataVerified &&
     Object.values(fontPairings.fontMetadata).every((status) => status === 'verified')
   const activePalette = palette.variants[theme]
+  const accessibilityReport = useMemo(
+    () => getPaletteAccessibilityReport(activePalette),
+    [activePalette]
+  )
   const paletteColors = Object.entries(activePalette).map(([role, color]) => ({
     name: roleLabels[role],
     hex: color.hex,
@@ -329,6 +391,7 @@ function App() {
               palette={displayPalette}
               onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
             />
+            <AccessibilityReport report={accessibilityReport} />
             <div className="palette-card-bottom">
               <span>{displayPalette.mood.replace(/-/g, ' ')}</span>
               <div className="palette-theme-toggle" role="group" aria-label="Preview theme">

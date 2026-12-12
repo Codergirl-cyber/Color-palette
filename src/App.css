@@ -446,6 +446,60 @@ button:hover .arrow-icon { transform: translateX(3px); }
 .palette-card .swatch-color { height: 165px; }
 .palette-card .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
+.accessibility-report {
+  margin-top: 16px;
+  border-top: 1px solid #e1ded4;
+  color: #596057;
+  font-size: 10px;
+}
+
+.accessibility-report > summary {
+  padding: 11px 0 2px;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.accessibility-report-counts { color: #73756d; font-weight: 400; }
+.accessibility-report-content { padding-top: 8px; }
+.accessibility-report-note,
+.accessibility-report-warning {
+  margin: 0 0 9px;
+  font-size: 9px;
+  line-height: 1.55;
+}
+
+.accessibility-report-warning {
+  border-left: 2px solid #a97931;
+  padding-left: 8px;
+  color: #66532f;
+}
+
+.contrast-check-list {
+  margin: 0 0 9px;
+  padding: 0;
+  list-style: none;
+}
+
+.contrast-check {
+  padding: 9px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 5px 16px;
+  border-top: 1px solid #ece9e0;
+}
+
+.contrast-check-heading { display: grid; gap: 3px; }
+.contrast-check-heading strong { color: var(--ink); font-size: 9px; }
+.contrast-check-heading span { font-size: 8px; }
+.contrast-check-results { display: grid; align-content: start; gap: 4px; font-size: 8px; }
+.contrast-pass { color: #3d6c50; }
+.contrast-fail { color: #a53d33; font-weight: 600; }
+.contrast-suggestion { grid-column: 1 / -1; margin: 0; font-size: 8px; line-height: 1.5; }
+
 .palette-card-bottom {
   margin-top: 16px;
   color: #818278;
@@ -954,6 +1008,8 @@ button:hover .arrow-icon { transform: translateX(3px); }
   .swatch-hex { font-size: 8px; }
   .palette-card-bottom { align-items: start; flex-wrap: wrap; gap: 10px; font-size: 8px; }
   .palette-card-bottom span:last-child { margin-left: auto; text-align: right; }
+  .contrast-check { grid-template-columns: 1fr; gap: 5px; }
+  .contrast-suggestion { grid-column: 1; }
   .type-card { grid-template-columns: 1fr; }
   .type-sample { padding: 28px 25px 22px; }
   .type-details { padding: 25px; }

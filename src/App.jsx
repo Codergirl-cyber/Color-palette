@@ -258,11 +258,18 @@ function App() {
     () => getPairingsForContext(fontPairings, designContext),
     [designContext]
   )
-  const pairing = recommendedPairings.find(({ id }) => id === selectedPairingId)
+  const otherPairings = useMemo(() => {
+    const recommendedIds = new Set(recommendedPairings.map(({ id }) => id))
+    return fontPairings.items.filter(({ id }) => !recommendedIds.has(id))
+  }, [recommendedPairings])
+  const pairing = fontPairings.items.find(({ id }) => id === selectedPairingId)
     ?? recommendedPairings[0]
     ?? null
-  const pairingIndex = pairing
+  const recommendedIndex = pairing
     ? recommendedPairings.findIndex(({ id }) => id === pairing.id)
+    : -1
+  const allPairingIndex = pairing
+    ? fontPairings.items.findIndex(({ id }) => id === pairing.id)
     : -1
 
   const typographyTokens = useMemo(
@@ -391,27 +398,7 @@ function App() {
 
   function handleContextChange(nextContext) {
     setDesignContext(nextContext)
-    const nextPairings = getPairingsForContext(fontPairings, nextContext)
-    if (nextPairings.length > 0 && !nextPairings.some(({ id }) => id === selectedPairingId)) {
-      setSelectedPairingId(nextPairings[0].id)
-    }
-
-    const nextAutoSeed = getDefaultSeedColor({
-      mood,
-      designContext: nextContext,
-      scheme,
-      variationIndex,
-    })
-    if (!isSeedOverridden) {
-      setSeedInput(nextAutoSeed)
-      setPaletteError('')
-      regeneratePalette({ nextSeed: nextAutoSeed, nextContext })
-      return
-    }
-    const validManualSeed = isValidHex(seedInput.trim())
-      ? normalizeHex(seedInput.trim())
-      : palette.seed
-    regeneratePalette({ nextSeed: validManualSeed, nextContext })
+    setPalette((prev) => ({ ...prev, designContext: nextContext }))
   }
 
   function handleMoodChange(nextMood) {
@@ -475,8 +462,13 @@ function App() {
   }
 
   function explorePairing() {
-    if (!pairing || recommendedPairings.length < 2) return
-    const nextIndex = (pairingIndex + 1) % recommendedPairings.length
+    if (recommendedPairings.length === 0) return
+    if (recommendedIndex === -1) {
+      setSelectedPairingId(recommendedPairings[0].id)
+      return
+    }
+    if (recommendedPairings.length < 2) return
+    const nextIndex = (recommendedIndex + 1) % recommendedPairings.length
     setSelectedPairingId(recommendedPairings[nextIndex].id)
   }
 
@@ -714,18 +706,33 @@ function App() {
                 </div>
               </div>
               <div className="type-details">
-                <span className="type-pairing-count">PAIRING {String(pairingIndex + 1).padStart(2, '0')} / {String(recommendedPairings.length).padStart(2, '0')}</span>
+                <span className="type-pairing-count">
+                  {recommendedIndex >= 0
+                    ? `PAIRING ${String(recommendedIndex + 1).padStart(2, '0')} / ${String(recommendedPairings.length).padStart(2, '0')} · RECOMMENDED`
+                    : `PAIRING ${String(allPairingIndex + 1).padStart(2, '0')} / ${String(fontPairings.items.length).padStart(2, '0')} · PRESERVED`}
+                </span>
                 <label className="font-pairing-picker">
                   <span>Choose a pairing</span>
                   <select
                     value={pairing.id}
                     onChange={(event) => setSelectedPairingId(event.target.value)}
                   >
-                    {recommendedPairings.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.headingFont} + {item.bodyFont}
-                      </option>
-                    ))}
+                    <optgroup label={`Recommended for ${designContext.replace(/-/g, ' ')}`}>
+                      {recommendedPairings.map((item) => (
+                        <option key={item.id} value={item.id}>
+                          {item.headingFont} + {item.bodyFont}
+                        </option>
+                      ))}
+                    </optgroup>
+                    {otherPairings.length > 0 && (
+                      <optgroup label="Other curated pairings">
+                        {otherPairings.map((item) => (
+                          <option key={item.id} value={item.id}>
+                            {item.headingFont} + {item.bodyFont}
+                          </option>
+                        ))}
+                      </optgroup>
+                    )}
                   </select>
                 </label>
                 <div className="font-detail">
@@ -769,7 +776,7 @@ function App() {
                     type="button"
                     className="text-link"
                     onClick={explorePairing}
-                    disabled={recommendedPairings.length < 2}
+                    disabled={recommendedPairings.length === 0 || (recommendedIndex >= 0 && recommendedPairings.length < 2)}
                   >
                     Explore another <ArrowIcon />
                   </button>

@@ -1,22 +1,28 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import fontPairings from './data/fontPairings.json'
 import presets from './data/presets.json'
 import {
   generatePalette,
+  getDefaultSeedColor,
   getPaletteAccessibilityReport,
+  isValidHex,
+  normalizeHex,
 } from './utils/color/index.js'
 import {
   createTypographyTokens,
   getPairingsForContext,
 } from './utils/typography/typography.js'
+import { loadPairingFonts } from './utils/typography/fontLoader.js'
 import { getDesignGuidance } from './utils/design/designGuidance.js'
 import { createDesignTokenCss } from './utils/design/exportTokens.js'
+import { WebsitePreview } from './components/WebsitePreview.jsx'
 import './App.css'
 
 const fallbackTypographyPairing = {
   headingFont: 'Georgia',
   bodyFont: 'system-ui',
-  pairingType: 'Serif + Sans-Serif',
+  recommendedHeadingWeights: [600, 700],
+  recommendedBodyWeights: [400],
   fontMetadataVerified: false,
 }
 
@@ -57,9 +63,26 @@ function ArrowIcon({ diagonal = false }) {
   return <span aria-hidden="true" className="arrow-icon">{diagonal ? '↗' : '→'}</span>
 }
 
+function navigateToSection(event, sectionId) {
+  const target = document.getElementById(sectionId)
+  if (!target) return
+  event.preventDefault()
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  target.scrollIntoView({
+    behavior: reducedMotion ? 'auto' : 'smooth',
+    block: 'start',
+  })
+  window.history.replaceState(null, '', `#${sectionId}`)
+}
+
 function Brand() {
   return (
-    <a className="brand" href="#top" aria-label="Palette home">
+    <a
+      className="brand"
+      href="#top"
+      aria-label="Palette home"
+      onClick={(event) => navigateToSection(event, 'top')}
+    >
       <span className="brand-mark" aria-hidden="true"><i /><i /><i /><i /></span>
       <span>palette<span className="brand-period">.</span></span>
     </a>
@@ -83,6 +106,7 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
     <div className={`swatches${compact ? ' swatches-compact' : ''}`}>
       {palette.colors.map((color, index) => (
         <button
+          type="button"
           className="swatch"
           key={color.name}
           style={{ '--swatch-color': color.hex }}
@@ -100,53 +124,6 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
           {compact && <span className="hero-swatch-index">0{index + 1}</span>}
         </button>
       ))}
-    </div>
-  )
-}
-
-function WebsitePreview({ palette, designContext, mood }) {
-  const previewStyle = {
-    '--preview-ink': palette.text.hex,
-    '--preview-primary': palette.primary.hex,
-    '--preview-soft': palette.secondary.hex,
-    '--preview-warm': palette.accent.hex,
-    '--preview-paper': palette.background.hex,
-    '--preview-surface': palette.surface.hex,
-    '--preview-muted': palette.mutedText.hex,
-    '--preview-border': palette.border.hex,
-  }
-
-  return (
-    <div className="preview-frame" style={previewStyle}>
-      <div className="preview-browser">
-        <div className="browser-dots" aria-hidden="true"><i /><i /><i /></div>
-        <span className="browser-address">goodthings.studio</span>
-        <span className="browser-menu" aria-hidden="true">···</span>
-      </div>
-      <div className="preview-site">
-        <header className="preview-nav">
-          <span className="preview-wordmark">goodthings<span>.</span></span>
-          <div className="preview-nav-links"><span>Our story</span><span>Journal</span><span>Say hello</span></div>
-        </header>
-        <div className="preview-content">
-          <div className="preview-copy">
-            <span className="preview-kicker">A slower kind of living</span>
-            <h3>Make room<br />for the good.</h3>
-            <p>Thoughtful things for everyday rituals. Made to be used, loved, and kept.</p>
-            <span className="preview-button">Explore the collection <ArrowIcon /></span>
-          </div>
-          <div className="preview-art" aria-label="Abstract color-block illustration">
-            <span className="art-shape art-shape-one" />
-            <span className="art-shape art-shape-two" />
-            <span className="art-shape art-shape-three" />
-            <span className="art-label">OBJECTS FOR<br />SLOW DAYS — 01</span>
-          </div>
-        </div>
-        <div className="preview-footer">
-          <span>{mood} · {designContext.replace(/-/g, ' ')}</span>
-          <span>01 — 04</span>
-        </div>
-      </div>
     </div>
   )
 }
@@ -224,27 +201,59 @@ function AccessibilityReport({ report }) {
           Color must not be the only status cue; pair status with text, icons, or patterns. This preview has no status indicator to assess.
         </p>
         <p className="accessibility-report-note">
-          The preview does not model interactive controls, so hover, focus, active, and selected states are not checked.
+          The preview models static context examples; verify hover, focus, active, and selected states in your application.
         </p>
       </div>
     </details>
   )
 }
 
+function formatRuntimeFontStatus(status, fontName) {
+  if (status === 'loaded') return `${fontName}: loaded in browser`
+  if (status === 'system') return `${fontName}: system font`
+  if (status === 'loading') return `${fontName}: loading…`
+  return `${fontName}: using fallback stack`
+}
+
 function App() {
-  const [seedColor, setSeedColor] = useState('#527C78')
-  const [scheme, setScheme] = useState('analogous')
-  const [designContext, setDesignContext] = useState('landing-page')
-  const [mood, setMood] = useState('calm')
+  const initialScheme = 'analogous'
+  const initialContext = 'landing-page'
+  const initialMood = 'calm'
+  const initialSeed = getDefaultSeedColor({
+    mood: initialMood,
+    designContext: initialContext,
+    scheme: initialScheme,
+    variationIndex: 0,
+  })
+
+  const [scheme, setScheme] = useState(initialScheme)
+  const [designContext, setDesignContext] = useState(initialContext)
+  const [mood, setMood] = useState(initialMood)
+  const [variationIndex, setVariationIndex] = useState(0)
+  const [isSeedOverridden, setIsSeedOverridden] = useState(false)
+  const [seedInput, setSeedInput] = useState(initialSeed)
   const [theme, setTheme] = useState('light')
   const [selectedPairingId, setSelectedPairingId] = useState('FP-05')
   const [palette, setPalette] = useState(() => generatePalette({
-    seed: '#527C78',
-    scheme: 'analogous',
-    designContext: 'landing-page',
+    seed: initialSeed,
+    scheme: initialScheme,
+    designContext: initialContext,
+    mood: initialMood,
+    variationIndex: 0,
   }))
   const [paletteError, setPaletteError] = useState('')
   const [notice, setNotice] = useState('')
+  const [fontLoadState, setFontLoadState] = useState({
+    pairingId: null,
+    heading: 'loading',
+    body: 'loading',
+  })
+
+  const autoSeed = useMemo(
+    () => getDefaultSeedColor({ mood, designContext, scheme, variationIndex }),
+    [mood, designContext, scheme, variationIndex]
+  )
+
   const recommendedPairings = useMemo(
     () => getPairingsForContext(fontPairings, designContext),
     [designContext]
@@ -255,6 +264,7 @@ function App() {
   const pairingIndex = pairing
     ? recommendedPairings.findIndex(({ id }) => id === pairing.id)
     : -1
+
   const typographyTokens = useMemo(
     () => createTypographyTokens(
       pairing ?? fallbackTypographyPairing,
@@ -262,8 +272,20 @@ function App() {
     ),
     [pairing]
   )
+  const classification = typographyTokens.classification
+
+  useEffect(() => {
+    if (!pairing) return undefined
+    return loadPairingFonts(pairing, setFontLoadState)
+  }, [pairing])
+
+  const activeFontStatus = pairing && fontLoadState.pairingId === pairing.id
+    ? fontLoadState
+    : { heading: 'loading', body: 'loading' }
+
   const fontMetadataVerified = typographyTokens.fontMetadataVerified &&
     Object.values(fontPairings.fontMetadata).every((status) => status === 'verified')
+
   const activePalette = palette.variants[theme]
   const accessibilityReport = useMemo(
     () => getPaletteAccessibilityReport(activePalette),
@@ -298,18 +320,147 @@ function App() {
     })
   }, [palette, typographyTokens])
 
-  function updatePalette(seed = seedColor, selectedScheme = scheme, context = designContext) {
+  function regeneratePalette({
+    nextSeed,
+    nextScheme = scheme,
+    nextContext = designContext,
+    nextMood = mood,
+    nextVariation = variationIndex,
+  }) {
     try {
       const generated = generatePalette({
-        seed,
-        scheme: selectedScheme,
-        designContext: context,
+        seed: nextSeed,
+        scheme: nextScheme,
+        designContext: nextContext,
+        mood: nextMood,
+        variationIndex: nextVariation,
       })
       setPalette(generated)
       setPaletteError('')
     } catch (error) {
       setPaletteError(error instanceof Error ? error.message : 'Unable to generate a palette.')
     }
+  }
+
+  function handleSeedInputChange(rawValue) {
+    setSeedInput(rawValue)
+    const trimmed = rawValue.trim()
+
+    if (trimmed === '') {
+      setIsSeedOverridden(false)
+      setPaletteError('')
+      regeneratePalette({ nextSeed: autoSeed })
+      return
+    }
+
+    setIsSeedOverridden(true)
+    if (!isValidHex(trimmed)) {
+      setPaletteError('Enter a valid 3- or 6-digit HEX color, such as #2A6F68 or #ABC.')
+      return
+    }
+
+    regeneratePalette({ nextSeed: normalizeHex(trimmed) })
+  }
+
+  function handleUseAutoSeed() {
+    setIsSeedOverridden(false)
+    setSeedInput(autoSeed)
+    setPaletteError('')
+    regeneratePalette({ nextSeed: autoSeed })
+  }
+
+  function handleSchemeChange(nextScheme) {
+    setScheme(nextScheme)
+    const nextAutoSeed = getDefaultSeedColor({
+      mood,
+      designContext,
+      scheme: nextScheme,
+      variationIndex,
+    })
+    if (!isSeedOverridden) {
+      setSeedInput(nextAutoSeed)
+      setPaletteError('')
+      regeneratePalette({ nextSeed: nextAutoSeed, nextScheme })
+      return
+    }
+    const validManualSeed = isValidHex(seedInput.trim())
+      ? normalizeHex(seedInput.trim())
+      : palette.seed
+    regeneratePalette({ nextSeed: validManualSeed, nextScheme })
+  }
+
+  function handleContextChange(nextContext) {
+    setDesignContext(nextContext)
+    const nextPairings = getPairingsForContext(fontPairings, nextContext)
+    if (nextPairings.length > 0 && !nextPairings.some(({ id }) => id === selectedPairingId)) {
+      setSelectedPairingId(nextPairings[0].id)
+    }
+
+    const nextAutoSeed = getDefaultSeedColor({
+      mood,
+      designContext: nextContext,
+      scheme,
+      variationIndex,
+    })
+    if (!isSeedOverridden) {
+      setSeedInput(nextAutoSeed)
+      setPaletteError('')
+      regeneratePalette({ nextSeed: nextAutoSeed, nextContext })
+      return
+    }
+    const validManualSeed = isValidHex(seedInput.trim())
+      ? normalizeHex(seedInput.trim())
+      : palette.seed
+    regeneratePalette({ nextSeed: validManualSeed, nextContext })
+  }
+
+  function handleMoodChange(nextMood) {
+    setMood(nextMood)
+    const nextAutoSeed = getDefaultSeedColor({
+      mood: nextMood,
+      designContext,
+      scheme,
+      variationIndex,
+    })
+    if (!isSeedOverridden) {
+      setSeedInput(nextAutoSeed)
+      setPaletteError('')
+      regeneratePalette({ nextSeed: nextAutoSeed, nextMood })
+      return
+    }
+    const validManualSeed = isValidHex(seedInput.trim())
+      ? normalizeHex(seedInput.trim())
+      : palette.seed
+    regeneratePalette({ nextSeed: validManualSeed, nextMood })
+  }
+
+  function handleGenerateClick() {
+    const nextVariation = variationIndex + 1
+    setVariationIndex(nextVariation)
+
+    if (!isSeedOverridden || seedInput.trim() === '') {
+      const nextSeed = getDefaultSeedColor({
+        mood,
+        designContext,
+        scheme,
+        variationIndex: nextVariation,
+      })
+      setIsSeedOverridden(false)
+      setSeedInput(nextSeed)
+      setPaletteError('')
+      regeneratePalette({ nextSeed, nextVariation })
+      return
+    }
+
+    if (!isValidHex(seedInput.trim())) {
+      setPaletteError('Fix the HEX value or clear the field to use the mood-based seed.')
+      return
+    }
+
+    regeneratePalette({
+      nextSeed: normalizeHex(seedInput.trim()),
+      nextVariation,
+    })
   }
 
   async function copyToClipboard(text, message) {
@@ -335,11 +486,13 @@ function App() {
         <div className="nav-inner">
           <Brand />
           <div className="nav-links">
-            <a href="#colors">Colors</a>
-            <a href="#typography">Typography</a>
-            <a href="#preview">Preview</a>
+            <a href="#colors" onClick={(event) => navigateToSection(event, 'colors')}>Colors</a>
+            <a href="#typography" onClick={(event) => navigateToSection(event, 'typography')}>Typography</a>
+            <a href="#preview" onClick={(event) => navigateToSection(event, 'preview')}>Preview</a>
           </div>
-          <a className="nav-cta" href="#colors">Find your palette <ArrowIcon diagonal /></a>
+          <a className="nav-cta" href="#colors" onClick={(event) => navigateToSection(event, 'colors')}>
+            Find your palette <ArrowIcon diagonal />
+          </a>
         </div>
       </nav>
 
@@ -349,8 +502,20 @@ function App() {
           <h1 id="hero-title">Good design starts with <em>the right choices.</em></h1>
           <p className="hero-description">A thoughtful starting point for your next big idea. Find colors that belong together and type that feels just right.</p>
           <div className="hero-actions">
-            <a className="button button-dark" href="#colors">Explore palettes <ArrowIcon /></a>
-            <a className="text-link" href="#typography">Explore typography <ArrowIcon /></a>
+            <a
+              className="button button-dark"
+              href="#colors"
+              onClick={(event) => navigateToSection(event, 'colors')}
+            >
+              Explore palettes <ArrowIcon />
+            </a>
+            <a
+              className="text-link"
+              href="#typography"
+              onClick={(event) => navigateToSection(event, 'typography')}
+            >
+              Explore typography <ArrowIcon />
+            </a>
           </div>
           <div className="hero-caption"><span className="caption-line" /> A good place to begin, for makers of all kinds.</div>
         </div>
@@ -361,11 +526,15 @@ function App() {
             compact
             onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
           />
-          <div className="hero-art-note">
+          <a
+            className="hero-art-note"
+            href="#colors"
+            onClick={(event) => navigateToSection(event, 'colors')}
+          >
             <span className="hero-note-index">01</span>
-            <span><strong>{displayPalette.name}</strong><small>Colors with a little breathing room.</small></span>
+            <span><strong>{displayPalette.name}</strong><small>Edit seed, mood, and harmony below.</small></span>
             <span className="hero-art-arrow"><ArrowIcon diagonal /></span>
-          </div>
+          </a>
           <div className="hero-art-stamp" aria-hidden="true">P.</div>
         </div>
       </section>
@@ -378,36 +547,47 @@ function App() {
           <div className="palette-card">
             <div className="palette-card-top">
               <div><span className="palette-label">YOUR PALETTE</span><h3>{displayPalette.name}</h3></div>
-              <button className="button button-outline" onClick={() => updatePalette()}>
+              <button type="button" className="button button-outline" onClick={handleGenerateClick}>
                 <span className="refresh-icon" aria-hidden="true">↻</span> Generate palette
               </button>
             </div>
             <div className="palette-controls">
               <label>
-                <span>Seed color</span>
-                <input
-                  type="text"
-                  value={seedColor}
-                  onChange={(event) => {
-                    const value = event.target.value
-                    setSeedColor(value)
-                    updatePalette(value, scheme, designContext)
-                  }}
-                  aria-invalid={Boolean(paletteError)}
-                  aria-describedby={paletteError ? 'palette-error' : undefined}
-                  spellCheck="false"
-                  autoComplete="off"
-                />
+                <span className="seed-label-row">
+                  <span>Seed color {isSeedOverridden ? '(manual)' : '(auto)'}</span>
+                  {isSeedOverridden && (
+                    <button
+                      type="button"
+                      className="seed-reset-link"
+                      onClick={handleUseAutoSeed}
+                    >
+                      Use auto
+                    </button>
+                  )}
+                </span>
+                <div className="seed-input-wrap">
+                  <span
+                    className="seed-chip"
+                    style={{ background: palette.seed }}
+                    aria-hidden="true"
+                  />
+                  <input
+                    type="text"
+                    value={seedInput}
+                    placeholder={autoSeed}
+                    onChange={(event) => handleSeedInputChange(event.target.value)}
+                    aria-invalid={Boolean(paletteError)}
+                    aria-describedby={paletteError ? 'palette-error' : undefined}
+                    spellCheck="false"
+                    autoComplete="off"
+                  />
+                </div>
               </label>
               <label>
                 <span>Color scheme</span>
                 <select
                   value={scheme}
-                  onChange={(event) => {
-                    const value = event.target.value
-                    setScheme(value)
-                    updatePalette(seedColor, value, designContext)
-                  }}
+                  onChange={(event) => handleSchemeChange(event.target.value)}
                 >
                   {Object.entries(schemeLabels).map(([value, label]) => (
                     <option key={value} value={value}>{label}</option>
@@ -418,11 +598,7 @@ function App() {
                 <span>Project context</span>
                 <select
                   value={designContext}
-                  onChange={(event) => {
-                    const value = event.target.value
-                    setDesignContext(value)
-                    updatePalette(seedColor, scheme, value)
-                  }}
+                  onChange={(event) => handleContextChange(event.target.value)}
                 >
                   {presets.projectContexts.map((context) => (
                     <option key={context} value={context}>{context.replace(/-/g, ' ')}</option>
@@ -431,7 +607,10 @@ function App() {
               </label>
               <label>
                 <span>Mood</span>
-                <select value={mood} onChange={(event) => setMood(event.target.value)}>
+                <select
+                  value={mood}
+                  onChange={(event) => handleMoodChange(event.target.value)}
+                >
                   {presets.moods.map((value) => (
                     <option key={value} value={value}>{value}</option>
                   ))}
@@ -472,10 +651,46 @@ function App() {
           {pairing ? (
             <div className="type-card">
               <div className="type-sample">
-                <span className="type-category">A GOOD PAIRING</span>
-                <h3 className="type-sample-heading">Ideas worth<br />staying for.</h3>
-                <p className="type-sample-lead">The best things are made with intention.</p>
-                <p className="type-sample-body">A little care goes a long way, and the details make all the difference.</p>
+                <span className="type-category">
+                  {classification.detailedClassification.toUpperCase()} · {pairing.headingFont.toUpperCase()} + {pairing.bodyFont.toUpperCase()}
+                </span>
+                <h3 className="type-sample-heading">
+                  {pairing.headingFont} sets the tone for {designContext.replace(/-/g, ' ')}.
+                </h3>
+                <p className="type-sample-lead">
+                  Paired with {pairing.bodyFont} for readable interface copy and long-form clarity.
+                </p>
+                <p className="type-sample-body">
+                  {pairing.whyItWorks}
+                </p>
+                <div className="type-weight-specimens" role="group" aria-label="Recommended weight specimens">
+                  {classification.headingWeights.map((weight) => (
+                    <div className="type-weight-chip" key={`h-${weight}`}>
+                      <span>Heading {weight}</span>
+                      <strong
+                        style={{
+                          fontFamily: typographyTokens.headingFamily,
+                          fontWeight: weight,
+                        }}
+                      >
+                        Aa Bb Cc — {pairing.headingFont}
+                      </strong>
+                    </div>
+                  ))}
+                  {classification.bodyWeights.map((weight) => (
+                    <div className="type-weight-chip" key={`b-${weight}`}>
+                      <span>Body {weight}</span>
+                      <p
+                        style={{
+                          fontFamily: typographyTokens.bodyFamily,
+                          fontWeight: weight,
+                        }}
+                      >
+                        The quick fox reads clean copy at {weight}.
+                      </p>
+                    </div>
+                  ))}
+                </div>
                 <span className="type-sample-meta">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br />abcdefghijklmnopqrstuvwxyz 0123456789</span>
                 <div className="type-role-samples" role="group" aria-label="Typography role samples">
                   {typographyRoleSamples.map(({ role, label, text }) => {
@@ -483,7 +698,7 @@ function App() {
                     const roleName = role.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`)
                     return (
                       <div className="type-role-sample" key={role}>
-                        <span>{label}</span>
+                        <span>{label} · {roleTokens.fontWeight}</span>
                         <p style={{
                           fontFamily: `var(--type-${roleName}-family)`,
                           fontSize: `var(--type-${roleName}-size)`,
@@ -513,24 +728,51 @@ function App() {
                     ))}
                   </select>
                 </label>
-                <div className="font-detail"><span>HEADING</span><strong>{pairing.headingFont}</strong><small>Dataset suggestion: {pairing.recommendedHeadingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
-                <div className="font-detail"><span>BODY</span><strong>{pairing.bodyFont}</strong><small>Dataset suggestion: {pairing.recommendedBodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}</small></div>
+                <div className="font-detail">
+                  <span>HEADING · {classification.headingCategory.toUpperCase()}</span>
+                  <strong>{pairing.headingFont}</strong>
+                  <small>
+                    {classification.headingStyle} · Suggested weights: {classification.headingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}
+                  </small>
+                </div>
+                <div className="font-detail">
+                  <span>BODY · {classification.bodyCategory.toUpperCase()}</span>
+                  <strong>{pairing.bodyFont}</strong>
+                  <small>
+                    {classification.bodyStyle} · Suggested weights: {classification.bodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}
+                  </small>
+                </div>
                 <div className="pairing-guidance">
-                  <span>PERSONALITY</span>
-                  <p>{pairing.personality}</p>
+                  <span>CLASSIFICATION & CONTRAST</span>
+                  <p>{classification.contrastMechanism}</p>
                   <span>WHY IT WORKS</span>
                   <p>{pairing.whyItWorks}</p>
                   <span>RECOMMENDED CATEGORIES</span>
                   <p>{pairing.recommendedCategories.join(' · ')}</p>
+                  {Array.isArray(pairing.warnings) && pairing.warnings.length > 0 && (
+                    <>
+                      <span>WEIGHT & USAGE NOTES</span>
+                      <p>{pairing.warnings.join(' ')}</p>
+                    </>
+                  )}
                 </div>
                 <p className="font-verification-note">
                   {fontMetadataVerified
-                    ? 'Font metadata is marked verified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'
-                    : 'Font availability, weights, licenses, and URLs are unverified. No web fonts are loaded; the preview uses the installed family if available, then its fallback stack.'}
+                    ? 'Dataset font metadata is verified.'
+                    : 'Dataset weights, availability, and licenses are unverified; verify before production use.'}
+                  {' '}
+                  Browser render: {formatRuntimeFontStatus(activeFontStatus.heading, pairing.headingFont)} · {formatRuntimeFontStatus(activeFontStatus.body, pairing.bodyFont)}.
                 </p>
                 <div className="type-details-bottom">
-                  <span>{pairing.pairingType}</span>
-                  <button className="text-link" onClick={explorePairing}>Explore another <ArrowIcon /></button>
+                  <span>{classification.detailedClassification}</span>
+                  <button
+                    type="button"
+                    className="text-link"
+                    onClick={explorePairing}
+                    disabled={recommendedPairings.length < 2}
+                  >
+                    Explore another <ArrowIcon />
+                  </button>
                 </div>
               </div>
             </div>
@@ -551,6 +793,9 @@ function App() {
             palette={activePalette}
             designContext={designContext}
             mood={mood}
+            schemeLabel={schemeLabels[scheme]}
+            pairing={pairing}
+            classification={classification}
           />
           <DesignGuidancePanel guidance={designGuidance} />
         </div>
@@ -562,7 +807,7 @@ function App() {
             <span className="section-number">04 / TAKE IT WITH YOU</span>
             <h2>Yours to make<br /><em>something with.</em></h2>
             <p>Copy light and dark color tokens with your selected type scale and fallback stacks. Light is the default; set data-theme="dark" to use dark colors.</p>
-            <button className="button button-light" onClick={() => copyToClipboard(exportCss, 'Design tokens copied to clipboard')}>
+            <button type="button" className="button button-light" onClick={() => copyToClipboard(exportCss, 'Design tokens copied to clipboard')}>
               Copy CSS variables <span className="copy-icon" aria-hidden="true">⧉</span>
             </button>
           </div>

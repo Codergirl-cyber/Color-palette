@@ -3,9 +3,11 @@ import assert from 'node:assert/strict'
 
 import {
   generatePalette,
+  getDefaultSeedColor,
   SCHEME_HUE_OFFSETS,
 } from '../../src/utils/color/generatePalette.js'
-import { hexToOklch, isValidHex } from '../../src/utils/color/convert.js'
+import { getContrastRatio } from '../../src/utils/color/contrast.js'
+import { hexToOklch, isValidHex, oklchToOklab } from '../../src/utils/color/convert.js'
 import { isOklchInSrgbGamut } from '../../src/utils/color/gamut.js'
 
 function circularHueDistance(first, second) {
@@ -109,5 +111,111 @@ test('rejects invalid seeds, unsupported schemes, and missing context', () => {
   assert.throws(
     () => generatePalette({ seed: '#123456', scheme: 'analogous', designContext: ' ' }),
     TypeError
+  )
+})
+
+function labDistance(first, second) {
+  const lab1 = oklchToOklab(first.oklch)
+  const lab2 = oklchToOklab(second.oklch)
+  return Math.hypot(lab1.L - lab2.L, lab1.a - lab2.a, lab1.b - lab2.b)
+}
+
+test('derives distinct default seed colors across moods, contexts, schemes, and variations', () => {
+  const calmLanding = getDefaultSeedColor({
+    mood: 'calm',
+    designContext: 'landing-page',
+    scheme: 'analogous',
+    variationIndex: 0,
+  })
+  const boldLanding = getDefaultSeedColor({
+    mood: 'bold',
+    designContext: 'landing-page',
+    scheme: 'analogous',
+    variationIndex: 0,
+  })
+  const calmVariation = getDefaultSeedColor({
+    mood: 'calm',
+    designContext: 'landing-page',
+    scheme: 'analogous',
+    variationIndex: 1,
+  })
+  const calmDashboard = getDefaultSeedColor({
+    mood: 'calm',
+    designContext: 'saas-dashboard',
+    scheme: 'triadic',
+    variationIndex: 0,
+  })
+
+  for (const hex of [calmLanding, boldLanding, calmVariation, calmDashboard]) {
+    assert.equal(isValidHex(hex), true)
+  }
+  assert.notEqual(calmLanding, boldLanding)
+  assert.notEqual(calmLanding, calmVariation)
+  assert.notEqual(calmLanding, calmDashboard)
+})
+
+test('separates primary, secondary, and accent roles and preserves text contrast', () => {
+  const moods = ['calm', 'bold', 'minimal', 'playful', 'elegant', 'earthy']
+  for (const mood of moods) {
+    for (const scheme of Object.keys(SCHEME_HUE_OFFSETS)) {
+      const seed = getDefaultSeedColor({ mood, designContext: 'landing-page', scheme })
+      const palette = generatePalette({
+        seed,
+        scheme,
+        designContext: 'landing-page',
+        mood,
+      })
+
+      for (const variant of Object.values(palette.variants)) {
+        assert.ok(
+          labDistance(variant.primary, variant.secondary) >= 0.1,
+          `${mood} ${scheme} primary and secondary must be visually distinct`
+        )
+        assert.ok(
+          labDistance(variant.primary, variant.accent) >= 0.1,
+          `${mood} ${scheme} primary and accent must be visually distinct`
+        )
+        assert.ok(
+          labDistance(variant.secondary, variant.accent) >= 0.1,
+          `${mood} ${scheme} secondary and accent must be visually distinct`
+        )
+        assert.ok(
+          getContrastRatio(variant.text.hex, variant.background.hex) >= 7,
+          `${mood} ${scheme} text on background should meet AAA`
+        )
+        assert.ok(
+          getContrastRatio(variant.text.hex, variant.surface.hex) >= 7,
+          `${mood} ${scheme} text on surface should meet AAA`
+        )
+        assert.ok(
+          getContrastRatio(variant.mutedText.hex, variant.surface.hex) >= 4.5,
+          `${mood} ${scheme} mutedText on surface should meet AA`
+        )
+      }
+    }
+  }
+})
+
+test('variationIndex generates new role variations for a fixed manual seed', () => {
+  const first = generatePalette({
+    seed: '#2A6F68',
+    scheme: 'analogous',
+    designContext: 'portfolio',
+    mood: 'calm',
+    variationIndex: 0,
+  })
+  const second = generatePalette({
+    seed: '#2A6F68',
+    scheme: 'analogous',
+    designContext: 'portfolio',
+    mood: 'calm',
+    variationIndex: 1,
+  })
+
+  assert.equal(first.variants.light.primary.hex, '#2A6F68')
+  assert.equal(second.variants.light.primary.hex, '#2A6F68')
+  assert.notEqual(
+    first.variants.light.secondary.hex,
+    second.variants.light.secondary.hex
   )
 })

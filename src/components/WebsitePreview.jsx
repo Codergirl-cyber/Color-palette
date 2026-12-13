@@ -1,4 +1,4 @@
-import { getContrastRatio } from '../utils/color/contrast.js'
+import { getReadableInk } from '../utils/color/contrast.js'
 import { PREVIEW_CONTEXT_META } from './previews/previewMeta.js'
 import { LandingPagePreview } from './previews/LandingPagePreview.jsx'
 import { SaasDashboardPreview } from './previews/SaasDashboardPreview.jsx'
@@ -16,20 +16,6 @@ const PREVIEW_COMPONENTS = Object.freeze({
   'student-project': StudentProjectPreview,
 })
 
-function pickReadableInk(backgroundHex, preferredCandidates) {
-  let best = preferredCandidates[0]
-  let bestRatio = 0
-  for (const candidate of preferredCandidates) {
-    const ratio = getContrastRatio(candidate, backgroundHex)
-    if (ratio >= 4.5) return candidate
-    if (ratio > bestRatio) {
-      bestRatio = ratio
-      best = candidate
-    }
-  }
-  return best
-}
-
 export function WebsitePreview({
   palette,
   designContext,
@@ -41,23 +27,26 @@ export function WebsitePreview({
   const activeTemplate = PREVIEW_CONTEXT_META[designContext] ?? PREVIEW_CONTEXT_META['landing-page']
   const TemplateComponent = PREVIEW_COMPONENTS[designContext] ?? LandingPagePreview
 
-  const primaryInk = pickReadableInk(palette.primary.hex, [
+  const primaryInk = getReadableInk(palette.primary.hex, [
     palette.background.hex,
     palette.text.hex,
     '#FFFFFF',
     '#111614',
+    '#000000',
   ])
-  const secondaryInk = pickReadableInk(palette.secondary.hex, [
+  const secondaryInk = getReadableInk(palette.secondary.hex, [
     palette.text.hex,
     palette.background.hex,
     '#111614',
+    '#000000',
     '#FFFFFF',
   ])
-  const accentInk = pickReadableInk(palette.accent.hex, [
+  const accentInk = getReadableInk(palette.accent.hex, [
     palette.background.hex,
     palette.text.hex,
     '#FFFFFF',
     '#111614',
+    '#000000',
   ])
 
   const previewStyle = {

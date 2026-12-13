@@ -45,6 +45,27 @@ export function getContrastRatio(foreground, background) {
   return (lighter + 0.05) / (darker + 0.05)
 }
 
+export function getReadableInk(backgroundHex, preferredCandidates) {
+  if (!Array.isArray(preferredCandidates) || preferredCandidates.length === 0) {
+    throw new TypeError('At least one foreground color candidate is required')
+  }
+  if (preferredCandidates.some((candidate) => typeof candidate !== 'string')) {
+    throw new TypeError('Foreground color candidates must be HEX strings')
+  }
+
+  let best = preferredCandidates[0]
+  let bestRatio = 0
+  for (const candidate of preferredCandidates) {
+    const ratio = getContrastRatio(candidate, backgroundHex)
+    if (ratio >= 4.5) return candidate
+    if (ratio > bestRatio) {
+      bestRatio = ratio
+      best = candidate
+    }
+  }
+  return best
+}
+
 export function isLargeText({ fontSizePx, isBold = false }) {
   if (!Number.isFinite(fontSizePx) || fontSizePx <= 0) {
     throw new RangeError('fontSizePx must be a positive finite number')

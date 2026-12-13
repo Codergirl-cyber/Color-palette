@@ -21,12 +21,21 @@ const ROLE_HUE_OFFSETS = Object.freeze({
 })
 
 const MOOD_PROFILES = Object.freeze({
-  calm: { chromaScale: 0.94, neutralScale: 0.09, secondaryChroma: 0.72, accentChroma: 0.96, lightOffset: 0.0 },
-  bold: { chromaScale: 1.24, neutralScale: 0.08, secondaryChroma: 0.84, accentChroma: 1.16, lightOffset: 0.02 },
-  minimal: { chromaScale: 0.78, neutralScale: 0.035, secondaryChroma: 0.52, accentChroma: 0.9, lightOffset: 0.0 },
-  playful: { chromaScale: 1.16, neutralScale: 0.1, secondaryChroma: 0.82, accentChroma: 1.14, lightOffset: 0.04 },
-  elegant: { chromaScale: 0.98, neutralScale: 0.075, secondaryChroma: 0.66, accentChroma: 0.98, lightOffset: -0.02 },
-  earthy: { chromaScale: 0.96, neutralScale: 0.1, secondaryChroma: 0.72, accentChroma: 0.96, lightOffset: -0.01 },
+  calm: { chromaScale: 0.9, neutralScale: 0.12, secondaryChroma: 0.68, accentChroma: 0.86, lightOffset: 0.0 },
+  bold: { chromaScale: 1.3, neutralScale: 0.07, secondaryChroma: 0.9, accentChroma: 1.2, lightOffset: 0.015 },
+  minimal: { chromaScale: 0.76, neutralScale: 0.035, secondaryChroma: 0.52, accentChroma: 0.72, lightOffset: 0.0 },
+  playful: { chromaScale: 1.2, neutralScale: 0.1, secondaryChroma: 0.96, accentChroma: 1.14, lightOffset: 0.035 },
+  elegant: { chromaScale: 0.92, neutralScale: 0.075, secondaryChroma: 0.62, accentChroma: 0.86, lightOffset: -0.02 },
+  earthy: { chromaScale: 0.9, neutralScale: 0.13, secondaryChroma: 0.72, accentChroma: 0.82, lightOffset: -0.015 },
+})
+
+const CONTEXT_PROFILES = Object.freeze({
+  'landing-page': { chromaScale: 1.04, neutralScale: 1, secondaryScale: 0.82, accentScale: 1.04, surfaceDelta: 0.045 },
+  'saas-dashboard': { chromaScale: 0.92, neutralScale: 0.8, secondaryScale: 0.7, accentScale: 0.82, surfaceDelta: 0.065 },
+  portfolio: { chromaScale: 1.08, neutralScale: 0.95, secondaryScale: 0.9, accentScale: 1.05, surfaceDelta: 0.05 },
+  blog: { chromaScale: 0.82, neutralScale: 0.72, secondaryScale: 0.68, accentScale: 0.78, surfaceDelta: 0.04 },
+  ecommerce: { chromaScale: 1.08, neutralScale: 1, secondaryScale: 0.78, accentScale: 1.14, surfaceDelta: 0.05 },
+  'student-project': { chromaScale: 1.02, neutralScale: 1.08, secondaryScale: 0.88, accentScale: 0.98, surfaceDelta: 0.055 },
 })
 
 const DEFAULT_PROFILE = Object.freeze({
@@ -35,6 +44,33 @@ const DEFAULT_PROFILE = Object.freeze({
   secondaryChroma: 0.72,
   accentChroma: 0.96,
   lightOffset: 0,
+})
+
+const MOOD_EXPLANATIONS = Object.freeze({
+  calm: 'A softer relationship between the seed and supporting colors keeps emphasis balanced without washing out the palette.',
+  bold: 'Stronger chroma and clearer emphasis make key actions and focal areas more assertive.',
+  minimal: 'Restrained supporting colors and a quieter accent leave a clear, simple hierarchy.',
+  playful: 'Brighter supporting colors and more varied emphasis make the palette feel expressive.',
+  elegant: 'Controlled chroma and a reserved accent create a more refined, measured balance.',
+  earthy: 'Grounded supporting colors and softly tinted neutrals keep the palette composed.',
+})
+
+const CONTEXT_EXPLANATIONS = Object.freeze({
+  'landing-page': 'A distinct primary and a more noticeable accent support a clear headline and call-to-action hierarchy.',
+  'saas-dashboard': 'Quieter supporting colors and more separated surfaces support dense information and repeated controls.',
+  portfolio: 'More expressive supporting colors give personal work room to stand out while keeping reading surfaces quiet.',
+  blog: 'Lower supporting chroma and restrained accents keep attention on long-form reading.',
+  ecommerce: 'A stronger accent and clear primary emphasis help product and purchase actions stand apart.',
+  'student-project': 'A balanced, flexible hierarchy gives a project room for labels, content, and a visible main action.',
+})
+
+const SCHEME_EXPLANATIONS = Object.freeze({
+  analogous: 'Neighboring hues keep supporting colors related while the seed remains the main color.',
+  complementary: 'The seed and its opposing hue create focused contrast; the opposing hue is reserved for the accent.',
+  triadic: 'Three evenly spaced hues add variety, with supporting colors softened around the seed.',
+  'split-complementary': 'Two hues near the seed’s opposite provide contrast with less direct opposition.',
+  'tetradic-square': 'Four evenly spaced hues offer variety; the semantic roles keep one color dominant.',
+  'tetradic-rectangle': 'A rectangular four-hue relationship adds variety while the role hierarchy keeps the palette controlled.',
 })
 
 // Research-informed OKLCH seed anchors per mood (hue, lightness, chroma).
@@ -136,20 +172,26 @@ function createTintedNeutral(seedOklch, lightness, chromaScale = 0.08) {
   })
 }
 
-function ensureTextContrast(seedOklch, initialL, chromaScale, surfaces, minRatio, isDark) {
-  let candidateL = initialL
-  let candidate = createTintedNeutral(seedOklch, candidateL, chromaScale)
-  const step = isDark ? 0.02 : -0.02
+function ensureContrast(seedOklch, initialL, chromaScale, surfaces, minRatio) {
+  let closest = null
 
-  for (let i = 0; i < 12; i += 1) {
-    const passesAll = surfaces.every(
-      (bg) => getContrastRatio(candidate.hex, bg.hex) >= minRatio
-    )
-    if (passesAll) return candidate
-    candidateL = clamp(candidateL + step, 0.04, 0.99)
-    candidate = createTintedNeutral(seedOklch, candidateL, chromaScale)
+  for (let step = 0; step <= 200; step += 1) {
+    const lightness = step / 200
+    const candidate = createTintedNeutral(seedOklch, lightness, chromaScale)
+    if (!surfaces.every((surface) => getContrastRatio(candidate.hex, surface.hex) >= minRatio)) {
+      continue
+    }
+
+    const distance = Math.abs(lightness - initialL)
+    if (!closest || distance < closest.distance) {
+      closest = { candidate, distance }
+    }
   }
-  return candidate
+
+  if (!closest) {
+    throw new Error(`Unable to derive a palette color with ${minRatio}:1 contrast`)
+  }
+  return closest.candidate
 }
 
 function ensureDistinctRoleColor({
@@ -209,13 +251,20 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
   const moodProfile = options.mood && Object.hasOwn(MOOD_PROFILES, options.mood)
     ? MOOD_PROFILES[options.mood]
     : DEFAULT_PROFILE
-  const variationStep = Number.isInteger(options.variationIndex) && options.variationIndex > 0
-    ? options.variationIndex % 4
+  const contextProfile = CONTEXT_PROFILES[options.designContext] ?? CONTEXT_PROFILES['landing-page']
+  const variationIndex = Number.isInteger(options.variationIndex) && options.variationIndex > 0
+    ? options.variationIndex
     : 0
+  const variationStep = variationIndex % 6
+  const variationCycle = Math.floor(variationIndex / 6)
+  const cycleLightnessOffset = variationCycle === 0
+    ? 0
+    : ((variationCycle % 7) - 3) * 0.012
+  const cycleChromaScale = 1 + (variationCycle % 9) * 0.025
 
   const neutralChromaScale = isDark
-    ? moodProfile.neutralScale * 0.85
-    : moodProfile.neutralScale
+    ? moodProfile.neutralScale * contextProfile.neutralScale * 0.85
+    : moodProfile.neutralScale * contextProfile.neutralScale
 
   const background = createTintedNeutral(
     seedOklch,
@@ -224,35 +273,43 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
   )
   const surface = createTintedNeutral(
     seedOklch,
-    isDark ? 0.21 : 0.945,
+    isDark ? 0.145 + contextProfile.surfaceDelta : 0.985 - contextProfile.surfaceDelta,
     neutralChromaScale
   )
-  const text = ensureTextContrast(
+  const text = ensureContrast(
     seedOklch,
     isDark ? 0.955 : 0.18,
     neutralChromaScale,
     [background, surface],
     7,
-    isDark
   )
-  const mutedText = ensureTextContrast(
+  const mutedText = ensureContrast(
     seedOklch,
     isDark ? 0.75 : 0.4,
     neutralChromaScale,
     [background, surface],
     4.5,
-    isDark
   )
-  const border = createTintedNeutral(
+  const border = ensureContrast(
     seedOklch,
     isDark ? 0.45 : 0.63,
-    neutralChromaScale
+    neutralChromaScale,
+    [background, surface],
+    3
   )
 
   const seedIsBright = seedOklch.l > 0.55
-  const effectiveChroma = baseChroma * moodProfile.chromaScale
-  const secondaryBaseChroma = effectiveChroma * moodProfile.secondaryChroma
-  const accentBaseChroma = effectiveChroma * moodProfile.accentChroma
+  const effectiveChroma = baseChroma * moodProfile.chromaScale * contextProfile.chromaScale * cycleChromaScale
+  const secondaryBaseChroma = clamp(
+    effectiveChroma * moodProfile.secondaryChroma * contextProfile.secondaryScale,
+    0.055,
+    0.24
+  )
+  const accentBaseChroma = clamp(
+    effectiveChroma * moodProfile.accentChroma * contextProfile.accentScale,
+    0.06,
+    0.25
+  )
 
   let secondaryL = isDark
     ? (seedIsBright ? 0.5 : 0.74)
@@ -261,8 +318,8 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
     ? (seedIsBright ? 0.74 : 0.68)
     : (seedIsBright ? 0.58 : 0.57)
 
-  secondaryL = clamp(secondaryL + moodProfile.lightOffset, 0.34, 0.8)
-  accentL = clamp(accentL + moodProfile.lightOffset, 0.38, 0.78)
+  secondaryL = clamp(secondaryL + moodProfile.lightOffset + cycleLightnessOffset, 0.34, 0.8)
+  accentL = clamp(accentL + moodProfile.lightOffset - cycleLightnessOffset, 0.38, 0.78)
 
   if (variationStep === 1) {
     secondaryL = isDark
@@ -274,6 +331,12 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
     const swappedL = secondaryL
     secondaryL = accentL
     accentL = swappedL
+  } else if (variationStep === 4) {
+    secondaryL = clamp(secondaryL + 0.055, 0.34, 0.8)
+    accentL = clamp(accentL - 0.045, 0.38, 0.78)
+  } else if (variationStep === 5) {
+    secondaryL = clamp(secondaryL - 0.045, 0.34, 0.8)
+    accentL = clamp(accentL + 0.055, 0.38, 0.78)
   }
 
   const swapHues = variationStep >= 2 && scheme !== 'complementary'
@@ -282,7 +345,7 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
 
   const rawSecondary = colorFromOklch({
     l: secondaryL,
-    c: secondaryBaseChroma,
+    c: secondaryBaseChroma * (variationStep === 2 ? 1.12 : variationStep === 5 ? 0.88 : 1),
     h: secondaryHue,
   })
   const secondary = ensureDistinctRoleColor({
@@ -296,7 +359,7 @@ function createVariant(seed, seedOklch, scheme, baseChroma, appearance, options 
 
   const rawAccent = colorFromOklch({
     l: accentL,
-    c: accentBaseChroma,
+    c: accentBaseChroma * (variationStep === 1 ? 0.86 : variationStep === 4 ? 1.12 : 1),
     h: accentHue,
   })
   const accent = ensureDistinctRoleColor({
@@ -350,7 +413,7 @@ export function getDefaultSeedColor({
 
 /**
  * Generate light and dark semantic palettes from an sRGB HEX seed.
- * When mood is omitted, designContext is retained as metadata only.
+ * When mood is omitted, a balanced default mood profile is used.
  */
 export function generatePalette({
   seed,
@@ -380,6 +443,7 @@ export function generatePalette({
   }
   const options = {
     mood: typeof mood === 'string' && Object.hasOwn(MOOD_PROFILES, mood) ? mood : undefined,
+    designContext,
     variationIndex,
   }
 
@@ -388,6 +452,16 @@ export function generatePalette({
     scheme,
     designContext,
     schemeColors: getSchemeColors(primary, seedOklch, scheme, baseChroma),
+    explanation: {
+      harmony: SCHEME_EXPLANATIONS[scheme],
+      mood: MOOD_EXPLANATIONS[mood] ?? 'The palette uses a balanced default color treatment.',
+      context: CONTEXT_EXPLANATIONS[designContext] ?? 'A balanced default hierarchy keeps the palette adaptable to this project.',
+      roles: {
+        primary: 'Main brand color and strongest recurring action.',
+        secondary: 'Supporting emphasis for grouped content and secondary actions.',
+        accent: 'Limited focal emphasis for highlights and small calls to action.',
+      },
+    },
     variants: {
       light: createVariant(primary, seedOklch, scheme, baseChroma, 'light', options),
       dark: createVariant(primary, seedOklch, scheme, baseChroma, 'dark', options),

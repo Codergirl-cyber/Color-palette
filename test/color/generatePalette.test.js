@@ -6,9 +6,10 @@ import {
   getDefaultSeedColor,
   SCHEME_HUE_OFFSETS,
 } from '../../src/utils/color/generatePalette.js'
-import { getContrastRatio } from '../../src/utils/color/contrast.js'
+import { getContrastRatio, getReadableInk } from '../../src/utils/color/contrast.js'
 import { hexToOklch, isValidHex, oklchToOklab } from '../../src/utils/color/convert.js'
 import { isOklchInSrgbGamut } from '../../src/utils/color/gamut.js'
+import presets from '../../src/data/presets.json' with { type: 'json' }
 
 function circularHueDistance(first, second) {
   const distance = Math.abs(first - second)
@@ -86,13 +87,15 @@ test('returns distinguishable light and dark variants', () => {
   assert.ok(light.text.oklch.l < dark.text.oklch.l)
 })
 
-test('retains design context without using it to change generated colors', () => {
+test('uses context to change recommendation colors while preserving seed and metadata', () => {
   const dashboard = generate('#1267AB', 'triadic', 'saas-dashboard')
   const portfolio = generate('#1267AB', 'triadic', 'portfolio')
 
   assert.equal(dashboard.designContext, 'saas-dashboard')
   assert.equal(portfolio.designContext, 'portfolio')
-  assert.deepEqual(dashboard.variants, portfolio.variants)
+  assert.notDeepEqual(dashboard.variants, portfolio.variants)
+  assert.equal(dashboard.variants.light.primary.hex, '#1267AB')
+  assert.equal(portfolio.variants.light.primary.hex, '#1267AB')
 })
 
 test('normalizes short HEX seeds without changing their color', () => {
@@ -155,43 +158,160 @@ test('derives distinct default seed colors across moods, contexts, schemes, and 
 })
 
 test('separates primary, secondary, and accent roles and preserves text contrast', () => {
-  const moods = ['calm', 'bold', 'minimal', 'playful', 'elegant', 'earthy']
-  for (const mood of moods) {
-    for (const scheme of Object.keys(SCHEME_HUE_OFFSETS)) {
-      const seed = getDefaultSeedColor({ mood, designContext: 'landing-page', scheme })
-      const palette = generatePalette({
-        seed,
-        scheme,
-        designContext: 'landing-page',
-        mood,
-      })
+  for (const mood of presets.moods) {
+    for (const designContext of presets.projectContexts) {
+      for (const scheme of Object.keys(SCHEME_HUE_OFFSETS)) {
+        const seed = getDefaultSeedColor({ mood, designContext, scheme })
+        const palette = generatePalette({
+          seed,
+          scheme,
+          designContext,
+          mood,
+        })
 
-      for (const variant of Object.values(palette.variants)) {
-        assert.ok(
-          labDistance(variant.primary, variant.secondary) >= 0.1,
-          `${mood} ${scheme} primary and secondary must be visually distinct`
-        )
-        assert.ok(
-          labDistance(variant.primary, variant.accent) >= 0.1,
-          `${mood} ${scheme} primary and accent must be visually distinct`
-        )
-        assert.ok(
-          labDistance(variant.secondary, variant.accent) >= 0.1,
-          `${mood} ${scheme} secondary and accent must be visually distinct`
-        )
-        assert.ok(
-          getContrastRatio(variant.text.hex, variant.background.hex) >= 7,
-          `${mood} ${scheme} text on background should meet AAA`
-        )
-        assert.ok(
-          getContrastRatio(variant.text.hex, variant.surface.hex) >= 7,
-          `${mood} ${scheme} text on surface should meet AAA`
-        )
-        assert.ok(
-          getContrastRatio(variant.mutedText.hex, variant.surface.hex) >= 4.5,
-          `${mood} ${scheme} mutedText on surface should meet AA`
-        )
+        for (const variant of Object.values(palette.variants)) {
+          assert.ok(
+            labDistance(variant.primary, variant.secondary) >= 0.1,
+            `${mood} ${designContext} ${scheme} primary and secondary must be visually distinct`
+          )
+          assert.ok(
+            labDistance(variant.primary, variant.accent) >= 0.1,
+            `${mood} ${designContext} ${scheme} primary and accent must be visually distinct`
+          )
+          assert.ok(
+            labDistance(variant.secondary, variant.accent) >= 0.1,
+            `${mood} ${designContext} ${scheme} secondary and accent must be visually distinct`
+          )
+          assert.ok(
+            getContrastRatio(variant.text.hex, variant.background.hex) >= 7,
+            `${mood} ${designContext} ${scheme} text on background should meet AAA`
+          )
+          assert.ok(
+            getContrastRatio(variant.text.hex, variant.surface.hex) >= 7,
+            `${mood} ${designContext} ${scheme} text on surface should meet AAA`
+          )
+          assert.ok(
+            getContrastRatio(variant.mutedText.hex, variant.surface.hex) >= 4.5,
+            `${mood} ${designContext} ${scheme} muted text on surface should meet AA`
+          )
+          assert.ok(
+            getContrastRatio(variant.mutedText.hex, variant.background.hex) >= 4.5,
+            `${mood} ${designContext} ${scheme} muted text on background should meet AA`
+          )
+          assert.ok(
+            getContrastRatio(variant.border.hex, variant.surface.hex) >= 3,
+            `${mood} ${designContext} ${scheme} border on surface should meet 3:1`
+          )
+          assert.ok(
+            getContrastRatio(variant.border.hex, variant.background.hex) >= 3,
+            `${mood} ${designContext} ${scheme} border on background should meet 3:1`
+          )
+          assert.ok(
+            labDistance(variant.background, variant.surface) >= 0.02,
+            `${mood} ${designContext} ${scheme} surfaces should remain distinguishable`
+          )
+          const buttonInks = [
+            getReadableInk(variant.primary.hex, [
+              variant.background.hex,
+              variant.text.hex,
+              '#FFFFFF',
+              '#111614',
+              '#000000',
+            ]),
+            getReadableInk(variant.secondary.hex, [
+              variant.text.hex,
+              variant.background.hex,
+              '#111614',
+              '#000000',
+              '#FFFFFF',
+            ]),
+            getReadableInk(variant.accent.hex, [
+              variant.background.hex,
+              variant.text.hex,
+              '#FFFFFF',
+              '#111614',
+              '#000000',
+            ]),
+          ]
+          for (const [index, fill] of [
+            variant.primary,
+            variant.secondary,
+            variant.accent,
+          ].entries()) {
+            assert.ok(
+              getContrastRatio(buttonInks[index], fill.hex) >= 4.5,
+              `${mood} ${designContext} ${scheme} button label should meet AA`
+            )
+          }
+        }
       }
+    }
+  }
+})
+
+test('all moods and contexts influence fixed manual-seed recommendations', () => {
+  const palettesByMood = presets.moods.map((mood) => generatePalette({
+    seed: '#52645A',
+    scheme: 'analogous',
+    designContext: 'landing-page',
+    mood,
+  }))
+  const palettesByContext = presets.projectContexts.map((designContext) => generatePalette({
+    seed: '#52645A',
+    scheme: 'analogous',
+    designContext,
+    mood: 'calm',
+  }))
+
+  assert.equal(new Set(palettesByMood.map(({ variants }) => JSON.stringify(variants))).size, presets.moods.length)
+  assert.equal(new Set(palettesByContext.map(({ variants }) => JSON.stringify(variants))).size, presets.projectContexts.length)
+})
+
+test('explains the chosen harmony, mood, context, and semantic role intent', () => {
+  const palette = generatePalette({
+    seed: '#52645A',
+    scheme: 'complementary',
+    designContext: 'ecommerce',
+    mood: 'bold',
+  })
+
+  assert.match(palette.explanation.harmony, /opposing hue/)
+  assert.match(palette.explanation.mood, /chroma/)
+  assert.match(palette.explanation.context, /purchase actions/)
+  assert.match(palette.explanation.roles.primary, /Main brand/)
+  assert.match(palette.explanation.roles.secondary, /Supporting/)
+  assert.match(palette.explanation.roles.accent, /focal emphasis/)
+})
+
+test('role hues follow each researched scheme while retaining a distinct hierarchy', () => {
+  const expectedRoleOffsets = {
+    analogous: [30, -30],
+    complementary: [0, 180],
+    triadic: [120, 240],
+    'split-complementary': [150, 210],
+    'tetradic-square': [90, 180],
+    'tetradic-rectangle': [60, 180],
+  }
+
+  for (const scheme of Object.keys(SCHEME_HUE_OFFSETS)) {
+    const palette = generatePalette({
+      seed: '#1267AB',
+      scheme,
+      designContext: 'landing-page',
+      mood: 'calm',
+    })
+    const seedHue = hexToOklch('#1267AB').h
+    const secondaryHue = palette.variants.light.secondary.oklch.h
+    const accentHue = palette.variants.light.accent.oklch.h
+
+    for (const [actualHue, offset] of [
+      [secondaryHue, expectedRoleOffsets[scheme][0]],
+      [accentHue, expectedRoleOffsets[scheme][1]],
+    ]) {
+      assert.ok(
+        circularHueDistance(actualHue, (seedHue + offset + 360) % 360) < 2,
+        `${scheme} role hue should follow its harmony offset`
+      )
     }
   }
 })
@@ -218,4 +338,61 @@ test('variationIndex generates new role variations for a fixed manual seed', () 
     first.variants.light.secondary.hex,
     second.variants.light.secondary.hex
   )
+})
+
+test('manual-seed regeneration yields deterministic distinct role variants', () => {
+  const variants = Array.from({ length: 36 }, (_, variationIndex) => {
+    const palette = generatePalette({
+      seed: '#2A6F68',
+      scheme: 'analogous',
+      designContext: 'portfolio',
+      mood: 'calm',
+      variationIndex,
+    })
+    assert.equal(palette.variants.light.primary.hex, '#2A6F68')
+    return [
+      palette.variants.light.secondary.hex,
+      palette.variants.light.accent.hex,
+      palette.variants.dark.secondary.hex,
+      palette.variants.dark.accent.hex,
+    ].join(':')
+  })
+
+  assert.equal(new Set(variants).size, variants.length)
+})
+
+test('manual edge seeds retain semantic separation and contrast across schemes', () => {
+  for (const seed of ['#000000', '#FFFFFF', '#777777', '#E13B12']) {
+    for (const scheme of Object.keys(SCHEME_HUE_OFFSETS)) {
+      const palette = generatePalette({
+        seed,
+        scheme,
+        designContext: 'saas-dashboard',
+        mood: 'minimal',
+      })
+
+      assert.equal(palette.seed, seed)
+      for (const variant of Object.values(palette.variants)) {
+        assert.ok(labDistance(variant.primary, variant.secondary) >= 0.1)
+        assert.ok(labDistance(variant.primary, variant.accent) >= 0.1)
+        assert.ok(labDistance(variant.secondary, variant.accent) >= 0.1)
+        assert.ok(getContrastRatio(variant.text.hex, variant.background.hex) >= 7)
+        assert.ok(getContrastRatio(variant.text.hex, variant.surface.hex) >= 7)
+        assert.ok(getContrastRatio(variant.mutedText.hex, variant.background.hex) >= 4.5)
+        assert.ok(getContrastRatio(variant.mutedText.hex, variant.surface.hex) >= 4.5)
+      }
+    }
+  }
+})
+
+test('automatic seed regeneration cycles through distinct curated candidates', () => {
+  const seeds = Array.from({ length: 36 }, (_, variationIndex) => getDefaultSeedColor({
+    mood: 'calm',
+    designContext: 'portfolio',
+    scheme: 'analogous',
+    variationIndex,
+  }))
+
+  assert.ok(seeds.every((seed) => isValidHex(seed)))
+  assert.equal(new Set(seeds).size, seeds.length)
 })

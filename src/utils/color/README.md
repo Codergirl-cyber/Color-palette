@@ -4,22 +4,28 @@ These modules implement the Stage 2 conversion and accessibility utilities.
 
 ## Palette generation
 
-`generatePalette({ seed, scheme, designContext })` returns semantic `light`
+`generatePalette({ seed, scheme, designContext, mood, variationIndex })` returns semantic `light`
 and `dark` variants, each with `background`, `surface`, `primary`, `secondary`,
 `accent`, `text`, `mutedText`, and `border` colors. Each color contains a
 normalized sRGB `hex` and its corresponding `oklch` values. `schemeColors`
-exposes the researched hue offsets for the selected scheme.
+exposes the researched hue offsets for the selected scheme. The returned
+`explanation` describes the selected harmony, mood, context, and semantic role
+intent.
 
 The seed is retained unchanged in visual value as `primary`; only HEX
-normalization is applied. The design context is returned as metadata and does
-not alter color generation. Context recommendations, contrast validation, and
-psychology are separate concerns.
+normalization is applied, including when a manual seed is supplied. Mood and
+context profiles influence role chroma, neutral tint, surface separation, and
+emphasis. A `variationIndex` selects deterministic alternatives without
+replacing a manual seed.
 
 Supported schemes are `analogous`, `complementary`, `triadic`,
 `split-complementary`, `tetradic-square`, and `tetradic-rectangle`, using the
 offsets in `Research/PALETTE_DATASET.json`. Monochromatic is not included
-because it is not supported by the supplied research data. The generator does
-not claim its generated text/surface pairs pass WCAG contrast thresholds.
+because it is not supported by the supplied research data. Text, muted text,
+and border colors are derived against their intended surfaces using exact WCAG
+contrast calculations. Other color pairings (including button fills, graphics,
+and role combinations) are reported individually; passing some checks does not
+make the entire palette or site accessible.
 
 ## Accessibility report
 
@@ -29,8 +35,9 @@ It returns each exact HEX
 pair, AA/AAA contrast result, semantic role labels, and summary counts. When a
 pair fails, it can return a closest passing foreground suggestion while
 preserving the background; suggestions never change the supplied palette.
-These checks do not model interactive states or establish full WCAG
-conformance.
+`summary.allPreviewChecksPass` means every listed preview check met AA; it is
+limited to those modeled pairs and does not model interactive states or
+establish full WCAG conformance.
 
 ## Assumptions
 

@@ -1,4 +1,4 @@
-import { getContrastResult } from './contrast.js'
+import { getContrastResult, getReadableInk } from './contrast.js'
 import { hexToOklch, normalizeHex } from './convert.js'
 import { gamutMapOklch, oklchToHex } from './gamut.js'
 
@@ -15,6 +15,14 @@ const COLOR_ROLE_LABELS = Object.freeze({
 
 const PREVIEW_CONTRAST_PAIRS = Object.freeze([
   {
+    id: 'text-on-background',
+    label: 'Body text on page background',
+    foregroundRole: 'text',
+    backgroundRole: 'background',
+    fontSizePx: 16,
+    isBold: false,
+  },
+  {
     id: 'text-on-surface',
     label: 'Navigation text on surface',
     foregroundRole: 'text',
@@ -23,10 +31,26 @@ const PREVIEW_CONTRAST_PAIRS = Object.freeze([
     isBold: false,
   },
   {
+    id: 'large-text-on-background',
+    label: 'Large heading on page background',
+    foregroundRole: 'text',
+    backgroundRole: 'background',
+    fontSizePx: 32,
+    isBold: true,
+  },
+  {
     id: 'muted-text-on-surface',
     label: 'Supporting text on surface',
     foregroundRole: 'mutedText',
     backgroundRole: 'surface',
+    fontSizePx: 10,
+    isBold: false,
+  },
+  {
+    id: 'muted-text-on-background',
+    label: 'Supporting text on page background',
+    foregroundRole: 'mutedText',
+    backgroundRole: 'background',
     fontSizePx: 10,
     isBold: false,
   },
@@ -48,16 +72,46 @@ const PREVIEW_CONTRAST_PAIRS = Object.freeze([
   },
   {
     id: 'button-label',
-    label: 'Call-to-action label on fill',
-    foregroundRole: 'background',
-    backgroundRole: 'text',
+    label: 'Primary button label on fill',
+    foregroundCandidates: 'primary',
+    backgroundRole: 'primary',
+    fontSizePx: 10,
+    isBold: true,
+  },
+  {
+    id: 'accent-button-label',
+    label: 'Accent button label on fill',
+    foregroundCandidates: 'accent',
+    backgroundRole: 'accent',
+    fontSizePx: 10,
+    isBold: true,
+  },
+  {
+    id: 'secondary-button-label',
+    label: 'Secondary button label on fill',
+    foregroundCandidates: 'secondary',
+    backgroundRole: 'secondary',
     fontSizePx: 10,
     isBold: true,
   },
   {
     id: 'button-fill',
-    label: 'Call-to-action fill against surface',
-    foregroundRole: 'text',
+    label: 'Primary button fill against surface',
+    foregroundRole: 'primary',
+    backgroundRole: 'surface',
+    elementType: 'ui',
+  },
+  {
+    id: 'accent-fill',
+    label: 'Accent fill against surface',
+    foregroundRole: 'accent',
+    backgroundRole: 'surface',
+    elementType: 'ui',
+  },
+  {
+    id: 'secondary-fill',
+    label: 'Secondary fill against surface',
+    foregroundRole: 'secondary',
     backgroundRole: 'surface',
     elementType: 'ui',
   },
@@ -127,6 +181,13 @@ function getRoleHex(palette, role) {
     throw new TypeError(`Palette role "${role}" must contain a HEX color`)
   }
   return normalizeHex(hex)
+}
+
+function getButtonInk(palette, fillRole) {
+  const candidates = fillRole === 'secondary'
+    ? [palette.text, palette.background, '#111614', '#000000', '#FFFFFF']
+    : [palette.background, palette.text, '#FFFFFF', '#111614', '#000000']
+  return getReadableInk(palette[fillRole], candidates)
 }
 
 function findNearestPassingColor({
@@ -202,7 +263,9 @@ export function getPaletteAccessibilityReport(palette) {
   )
 
   const checks = PREVIEW_CONTRAST_PAIRS.map((pair) => {
-    const foregroundHex = colors[pair.foregroundRole]
+    const foregroundHex = pair.foregroundCandidates
+      ? getButtonInk(colors, pair.foregroundCandidates)
+      : colors[pair.foregroundRole]
     const backgroundHex = colors[pair.backgroundRole]
     const elementType = pair.elementType ?? 'text'
     const result = getContrastResult({
@@ -217,7 +280,9 @@ export function getPaletteAccessibilityReport(palette) {
       elementType,
       foregroundHex,
       backgroundHex,
-      foregroundLabel: COLOR_ROLE_LABELS[pair.foregroundRole],
+      foregroundLabel: pair.foregroundCandidates
+        ? 'Button label'
+        : COLOR_ROLE_LABELS[pair.foregroundRole],
       backgroundLabel: COLOR_ROLE_LABELS[pair.backgroundRole],
       result,
     }
@@ -238,6 +303,7 @@ export function getPaletteAccessibilityReport(palette) {
       aaaTotal: textChecks.length,
       aaaPassed: textChecks.filter((check) => check.result.passesAAA).length,
       aaaFailed: textChecks.filter((check) => !check.result.passesAAA).length,
+      allPreviewChecksPass: checks.every((check) => check.result.passesAA),
     },
   }
 }

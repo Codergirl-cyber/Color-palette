@@ -5,6 +5,7 @@ import {
   getContrastRatio,
   getContrastResult,
   getRelativeLuminance,
+  getReadableInk,
   isLargeText,
   srgbChannelToRelativeLuminance,
 } from '../../src/utils/color/contrast.js'
@@ -91,4 +92,16 @@ test('applies the 3:1 threshold to UI and graphics', () => {
     backgroundHex: '#FFFFFF',
     elementType: 'unknown',
   }), RangeError)
+})
+
+test('selects a foreground that meets normal-text contrast when available', () => {
+  const ink = getReadableInk('#83792E', [
+    '#F9FAFF',
+    '#101118',
+    '#FFFFFF',
+    '#111614',
+    '#000000',
+  ])
+  assert.ok(getContrastRatio(ink, '#83792E') >= 4.5)
+  assert.throws(() => getReadableInk('#FFFFFF', []), TypeError)
 })

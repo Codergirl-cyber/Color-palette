@@ -14,7 +14,7 @@ function paletteWith(colorRoles) {
   )
 }
 
-test('reports passing normal text, large text, button and border checks', () => {
+test('reports text and button contrast while exposing role-fill failures', () => {
   const palette = paletteWith({
     background: '#FFFFFF',
     surface: '#FFFFFF',
@@ -27,15 +27,26 @@ test('reports passing normal text, large text, button and border checks', () => 
   })
   const report = getPaletteAccessibilityReport(palette)
 
-  assert.equal(report.summary.total, 14)
-  assert.equal(report.summary.aaFailed, 0)
-  assert.equal(report.summary.aaaTotal, 6)
+  assert.equal(report.summary.total, 21)
+  assert.equal(report.summary.aaFailed, 1)
+  assert.equal(report.summary.aaaTotal, 11)
+  assert.equal(report.summary.allPreviewChecksPass, false)
+  assert.equal(report.checks.find(({ id }) => id === 'text-on-background').result.threshold, 4.5)
   assert.equal(report.checks.find(({ id }) => id === 'text-on-surface').result.passesAAA, true)
+  assert.equal(report.checks.find(({ id }) => id === 'muted-text-on-background').result.passesAA, true)
+  assert.equal(report.checks.find(({ id }) => id === 'large-text-on-background').result.threshold, 3)
   assert.equal(report.checks.find(({ id }) => id === 'large-text-on-surface').result.threshold, 3)
   assert.equal(report.checks.find(({ id }) => id === 'button-fill').result.threshold, 3)
+  assert.equal(report.checks.find(({ id }) => id === 'button-label').result.passesAA, true)
+  assert.equal(report.checks.find(({ id }) => id === 'accent-button-label').result.passesAA, true)
+  assert.equal(report.checks.find(({ id }) => id === 'secondary-button-label').result.passesAA, true)
+  assert.equal(report.checks.find(({ id }) => id === 'secondary-fill').result.passesAA, false)
+  assert.ok(report.checks.find(({ id }) => id === 'secondary-fill').suggestions.aa)
   assert.equal(report.checks.find(({ id }) => id === 'primary-illustration-shape').result.threshold, 3)
   assert.equal(report.checks.find(({ id }) => id === 'secondary-shape-overlap').result.threshold, 3)
-  assert.ok(report.checks.every(({ suggestions }) => suggestions.aa === undefined))
+  assert.ok(report.checks
+    .filter(({ id }) => id !== 'secondary-fill')
+    .every(({ suggestions }) => suggestions.aa === undefined))
 })
 
 test('reports failing roles and proposes unchanged, exact-ratio alternatives', () => {

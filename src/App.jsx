@@ -398,7 +398,23 @@ function App() {
 
   function handleContextChange(nextContext) {
     setDesignContext(nextContext)
-    setPalette((prev) => ({ ...prev, designContext: nextContext }))
+    const nextAutoSeed = getDefaultSeedColor({
+      mood,
+      designContext: nextContext,
+      scheme,
+      variationIndex,
+    })
+    if (!isSeedOverridden) {
+      setSeedInput(nextAutoSeed)
+      setPaletteError('')
+      regeneratePalette({ nextSeed: nextAutoSeed, nextContext })
+      return
+    }
+
+    const validManualSeed = isValidHex(seedInput.trim())
+      ? normalizeHex(seedInput.trim())
+      : palette.seed
+    regeneratePalette({ nextSeed: validManualSeed, nextContext })
   }
 
   function handleMoodChange(nextMood) {
@@ -614,6 +630,16 @@ function App() {
               palette={displayPalette}
               onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
             />
+            <div className="palette-explanation" aria-label="Palette recommendation explanation">
+              <p><strong>Why these colors work:</strong> {palette.explanation.harmony}</p>
+              <p><strong>{mood} mood:</strong> {palette.explanation.mood}</p>
+              <p><strong>{designContext.replace(/-/g, ' ')} context:</strong> {palette.explanation.context}</p>
+              <p>
+                <strong>Roles:</strong> Primary - {palette.explanation.roles.primary}
+                {' '}Secondary - {palette.explanation.roles.secondary}
+                {' '}Accent - {palette.explanation.roles.accent}
+              </p>
+            </div>
             <AccessibilityReport report={accessibilityReport} />
             <div className="palette-card-bottom">
               <span>{displayPalette.mood.replace(/-/g, ' ')}</span>

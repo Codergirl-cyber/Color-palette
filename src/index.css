@@ -1,7 +1,7 @@
 :root {
   font-family: var(--font-body);
-  color: #29332e;
-  background: #f7f6f1;
+  color: #111827;
+  background: #ffffff;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -9,12 +9,12 @@
   font-optical-sizing: auto;
   font-weight: 400;
 
-  --paper: #f7f6f1;
-  --ink: #29332e;
-  --line: #e8e5dc;
-  --terracotta: #b57d5f;
+  --paper: #ffffff;
+  --ink: #111827;
+  --line: #e5e7eb;
+  --terracotta: #111827;
   --font-heading: Georgia, 'Times New Roman', serif;
-  --font-body: system-ui, Arial, sans-serif;
+  --font-body: Inter, system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   --font-code: ui-monospace, Consolas, monospace;
   --font-editorial: var(--font-heading);
 }
@@ -38,13 +38,9 @@ main {
 button,
 a { -webkit-tap-highlight-color: transparent; }
 
-button:focus-visible,
-a:focus-visible {
-  outline: 2px solid #9a6d54;
-  outline-offset: 3px;
-}
+/* focus rings are defined in App.css */
 
-::selection { color: #fff; background: #527c78; }
+::selection { color: #fff; background: #111827; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

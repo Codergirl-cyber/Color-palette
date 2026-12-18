@@ -1,12 +1,12 @@
 import { useState } from 'react'
 
-const SIDEBAR_ITEMS = ['Overview', 'Latency', 'Deployments', 'Audit Log']
+const SIDEBAR_ITEMS = ['Overview', 'Latency', 'Deployments', 'Audit log']
 
 const METRICS = [
   { label: 'Uptime (30d)', value: '99.98%', delta: '+0.03%' },
-  { label: 'p95 Latency', value: '142 ms', delta: '-11 ms' },
-  { label: 'Requests / min', value: '24,810', delta: '+6.4%' },
-  { label: 'Error Budget', value: '94.2%', delta: 'Healthy' },
+  { label: 'p95 latency', value: '142 ms', delta: '-11 ms' },
+  { label: 'Requests per min', value: '24,810', delta: '+6.4%' },
+  { label: 'Error budget', value: '94.2%', delta: 'Healthy' },
 ]
 
 const CHART_BARS = [
@@ -35,7 +35,7 @@ export function SaasDashboardPreview() {
       <aside className="pv-dash-sidebar" aria-label="Dashboard navigation">
         <div className="pv-dash-brand">
           <span className="pv-wordmark">northstar<span className="pv-dot">.</span></span>
-          <span className="pv-meta">Prod Cluster</span>
+          <span className="pv-meta">Production</span>
         </div>
         <nav className="pv-dash-nav">
           {SIDEBAR_ITEMS.map((item, index) => (
@@ -50,15 +50,15 @@ export function SaasDashboardPreview() {
           ))}
         </nav>
         <div className="pv-dash-sidebar-note">
-          <span className="pv-badge">INCIDENT 0</span>
-          <p>All regional health checks passing within SLA.</p>
+          <span className="pv-badge">No incidents</span>
+          <p>All health checks are passing.</p>
         </div>
       </aside>
 
       <div className="pv-dash-main">
         <header className="pv-dash-header">
           <div>
-            <span className="pv-kicker">Workspace telemetry</span>
+            <span className="pv-kicker">Monitoring</span>
             <h3>{SIDEBAR_ITEMS[activeNav]} summary</h3>
           </div>
           <div className="pv-btn-row">
@@ -93,7 +93,7 @@ export function SaasDashboardPreview() {
           <article className="pv-card pv-chart-card">
             <div className="pv-section-head">
               <h4>Throughput by day</h4>
-              <span className="pv-meta">Primary vs cached ({range})</span>
+              <span className="pv-meta">Direct vs cached ({range})</span>
             </div>
             <div className="pv-bar-chart" role="img" aria-label="Weekly throughput bar chart">
               {CHART_BARS.map((bar) => (
@@ -111,7 +111,7 @@ export function SaasDashboardPreview() {
           <article className="pv-card pv-table-card">
             <div className="pv-section-head">
               <h4>Active services</h4>
-              <span className="pv-meta">4 nodes</span>
+              <span className="pv-meta">4 services</span>
             </div>
             <table className="pv-table">
               <thead>
@@ -143,3 +143,5 @@ export function SaasDashboardPreview() {
     </div>
   )
 }
+
+export default SaasDashboardPreview

@@ -5,24 +5,24 @@ const TOPICS = ['All', 'Typography', 'Color', 'Systems']
 const ARTICLES = [
   {
     topic: 'Typography',
-    date: 'Dec 08, 2025',
+    date: 'Dec 8, 2026',
     readTime: '6 min read',
-    title: 'Setting comfortable rhythm across long-form essays',
-    excerpt: 'Why pairing a constrained 65ch measure with deliberate section spacing matters more than decorative flourishes.',
+    title: 'How to set comfortable rhythm in long-form writing',
+    excerpt: 'A narrow line length and consistent spacing do more for readability than any decorative styling.',
   },
   {
     topic: 'Color',
-    date: 'Nov 24, 2025',
+    date: 'Nov 24, 2026',
     readTime: '5 min read',
-    title: 'Beyond flat neutral grays in multi-surface layouts',
-    excerpt: 'Subtle hue-tinted backgrounds and crisp hairline borders create quiet separation without heavy shadows.',
+    title: 'Tinted neutrals for layered interfaces',
+    excerpt: 'Slightly tinted backgrounds and thin borders separate surfaces without heavy shadows.',
   },
   {
     topic: 'Systems',
-    date: 'Nov 11, 2025',
+    date: 'Nov 11, 2026',
     readTime: '7 min read',
-    title: 'Why eight semantic color roles cover most interfaces',
-    excerpt: 'Separating canvas, elevated surfaces, borders, and action roles keeps light and dark modes predictable.',
+    title: 'Eight color roles are enough for most interfaces',
+    excerpt: 'Splitting background, surface, border, text and action colors keeps light and dark modes predictable.',
   },
 ]
 
@@ -38,9 +38,9 @@ export function BlogPreview() {
     <div className="pv-shell pv-blog">
       <header className="pv-masthead">
         <div className="pv-masthead-meta">
-          <span>ISSUE NO. 18</span>
-          <span>NOTES ON DIGITAL CRAFT &amp; TYPOGRAPHY</span>
-          <span>WINTER 2025</span>
+          <span>Issue 18</span>
+          <span>Notes on typography, color and interface design</span>
+          <span>Winter 2026</span>
         </div>
         <div className="pv-masthead-title">
           <span className="pv-wordmark">The Margin Notes<span className="pv-dot">.</span></span>
@@ -61,35 +61,33 @@ export function BlogPreview() {
 
       <article className="pv-blog-feature">
         <div className="pv-blog-feature-copy">
-          <span className="pv-kicker">Featured Essay · Editorial Systems</span>
-          <h3>Why readable defaults outlast visual trends.</h3>
+          <span className="pv-kicker">Featured essay</span>
+          <h3>Readable defaults outlast visual trends.</h3>
           <p className="pv-lead">
-            Most interface fatigue comes from crowded hierarchy and low-contrast supporting copy, not from missing visual effects.
+            Most interface fatigue comes from crowded hierarchy and faint secondary text, not from a lack of visual effects.
           </p>
           <div className="pv-blog-byline">
             <span>By Clara Lindqvist</span>
             <span>·</span>
             <span>8 min read</span>
-            <span>·</span>
-            <span>65ch measure</span>
           </div>
           <div className="pv-btn-row">
             <button type="button" className="pv-btn pv-btn-primary">
-              Read full essay <span aria-hidden="true">→</span>
+              Read essay <span aria-hidden="true">→</span>
             </button>
             <button
               type="button"
               className="pv-btn pv-btn-secondary"
               onClick={() => setSavedFeature((prev) => !prev)}
             >
-              {savedFeature ? 'Saved to reading list' : 'Save for later'}
+              {savedFeature ? 'Saved' : 'Save for later'}
             </button>
           </div>
         </div>
         <aside className="pv-card pv-blog-pullquote">
-          <span className="pv-card-eyebrow">EXCERPT</span>
+          <span className="pv-card-eyebrow">Excerpt</span>
           <blockquote>
-            “Good typography does not ask to be admired first; it lets the reader move cleanly from headline to paragraph without friction.”
+            “Good typography lets the reader move from headline to paragraph without noticing the typography.”
           </blockquote>
         </aside>
       </article>
@@ -97,8 +95,8 @@ export function BlogPreview() {
       <div className="pv-blog-body-grid">
         <section className="pv-blog-list" aria-label="Recent articles">
           <div className="pv-section-head">
-            <h4>{selectedTopic === 'All' ? 'Recent dispatches' : `${selectedTopic} essays`}</h4>
-            <span>{filteredArticles.length} entries</span>
+            <h4>{selectedTopic === 'All' ? 'Latest articles' : `${selectedTopic} essays`}</h4>
+            <span>{filteredArticles.length} {filteredArticles.length === 1 ? 'article' : 'articles'}</span>
           </div>
           {filteredArticles.map((article) => (
             <article className="pv-blog-entry" key={article.title}>
@@ -114,11 +112,11 @@ export function BlogPreview() {
 
         <aside className="pv-blog-sidebar">
           <div className="pv-card">
-            <span className="pv-card-eyebrow">NEWSLETTER</span>
-            <h5>Sunday reading dispatch</h5>
-            <p>One thoughtful note on web typography, color, and interface craft every two weeks.</p>
+            <span className="pv-card-eyebrow">Newsletter</span>
+            <h5>Get new articles by email</h5>
+            <p>One short email every two weeks on typography, color and interface design.</p>
             <div className="pv-subscribe-row">
-              <span className="pv-input-mock">reader@domain.com</span>
+              <span className="pv-input-mock">you@example.com</span>
               <button type="button" className="pv-btn pv-btn-primary pv-btn-sm">
                 Subscribe
               </button>
@@ -129,3 +127,5 @@ export function BlogPreview() {
     </div>
   )
 }
+
+export default BlogPreview

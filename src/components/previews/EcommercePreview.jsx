@@ -28,7 +28,7 @@ const PRODUCTS = [
     spec: 'Milled ash & ceramic',
     price: '$42',
     swatchRole: 'warm',
-    tag: 'New release',
+    tag: 'New',
   },
 ]
 
@@ -43,8 +43,8 @@ export function EcommercePreview() {
   return (
     <div className="pv-shell pv-ecommerce">
       <div className="pv-store-strip">
-        <span>AUTUMN BATCH · COMPLIMENTARY SHIPPING OVER $120</span>
-        <span>STUDIO DISPATCH IN 2 DAYS</span>
+        <span>Free shipping on orders over $120</span>
+        <span>Ships in 2 business days</span>
       </div>
 
       <header className="pv-topbar">
@@ -72,10 +72,10 @@ export function EcommercePreview() {
 
       <section className="pv-store-hero">
         <div className="pv-store-hero-copy">
-          <span className="pv-kicker">Collection 04 · Wheel-thrown</span>
-          <h3>Everyday ceramic objects made for slow mornings.</h3>
+          <span className="pv-kicker">New collection</span>
+          <h3>Handmade ceramics for everyday use.</h3>
           <p>
-            Fired in small batches using unbleached stoneware clay and satin mineral glazes tested for daily kitchen use.
+            Wheel-thrown in small batches from stoneware clay, with food-safe glazes made for daily use.
           </p>
           <div className="pv-btn-row">
             <button
@@ -83,30 +83,30 @@ export function EcommercePreview() {
               className="pv-btn pv-btn-primary"
               onClick={() => setCartCount((count) => count + 1)}
             >
-              Shop featured set · $118
+              Shop the set · $118
             </button>
             <button type="button" className="pv-btn pv-btn-secondary">
-              Material &amp; care guide
+              Care guide
             </button>
           </div>
         </div>
 
         <div className="pv-store-spotlight">
           <div className="pv-product-visual pv-visual-primary">
-            <span className="pv-badge">EDITION 04</span>
+            <span className="pv-badge">Featured</span>
             <span className="pv-visual-shape" />
           </div>
           <div className="pv-store-spotlight-meta">
             <strong>Pouring Carafe — $68</strong>
-            <span>750 ml · Dishwasher safe glaze</span>
+            <span>750 ml · Dishwasher safe</span>
           </div>
         </div>
       </section>
 
       <section className="pv-store-catalog" aria-label="Product catalog">
         <div className="pv-section-head">
-          <h4>{selectedCategory === 'All' ? 'Featured objects' : `${selectedCategory} pieces`}</h4>
-          <span>{visibleProducts.length} items in stock</span>
+          <h4>{selectedCategory === 'All' ? 'Featured products' : `${selectedCategory}`}</h4>
+          <span>{visibleProducts.length} {visibleProducts.length === 1 ? 'product' : 'products'}</span>
         </div>
 
         <div className="pv-grid-3">
@@ -142,3 +142,5 @@ export function EcommercePreview() {
     </div>
   )
 }
+
+export default EcommercePreview

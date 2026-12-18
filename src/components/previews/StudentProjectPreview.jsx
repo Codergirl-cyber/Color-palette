@@ -2,26 +2,26 @@ import { useState } from 'react'
 
 const MODULES = [
   {
-    code: 'M01',
+    code: 'Module 1',
     title: 'Watershed ingestion',
-    body: 'Normalizes CSV sensor logs from 42 municipal river stations with timestamp validation.',
+    body: 'Cleans CSV sensor logs from 42 river stations and checks timestamps.',
   },
   {
-    code: 'M02',
+    code: 'Module 2',
     title: 'Seasonal comparison',
-    body: 'Compares dissolved oxygen, pH, and temperature across spring and autumn baselines.',
+    body: 'Compares oxygen, pH and temperature between spring and autumn.',
   },
   {
-    code: 'M03',
+    code: 'Module 3',
     title: 'Reproducible export',
-    body: 'Generates citation-ready tables and filtered datasets for lab reports.',
+    body: 'Exports tables and filtered data for lab reports.',
   },
 ]
 
 const TEAM = [
-  { name: 'Aarav Patel', role: 'Data Pipeline', focus: 'CSV normalization & QA' },
-  { name: 'Maya Chen', role: 'Frontend UI', focus: 'Interactive charts & tokens' },
-  { name: 'Noah Brooks', role: 'Documentation', focus: 'Methodology & testing' },
+  { name: 'Aarav Patel', role: 'Data', focus: 'CSV cleaning and testing' },
+  { name: 'Maya Chen', role: 'Frontend', focus: 'Charts and interface' },
+  { name: 'Noah Brooks', role: 'Documentation', focus: 'Documentation and methods' },
 ]
 
 export function StudentProjectPreview() {
@@ -31,7 +31,7 @@ export function StudentProjectPreview() {
     <div className="pv-shell pv-student">
       <header className="pv-topbar">
         <div className="pv-student-brand">
-          <span className="pv-badge">CS 310 · CAPSTONE</span>
+          <span className="pv-badge">CS 310 Capstone</span>
           <span className="pv-wordmark">watershed<span className="pv-dot">.</span></span>
         </div>
         <nav className="pv-nav" aria-label="Project sections">
@@ -50,23 +50,23 @@ export function StudentProjectPreview() {
 
       <section className="pv-student-hero">
         <div className="pv-student-hero-copy">
-          <span className="pv-kicker">Environmental Informatics · Spring Term</span>
-          <h3>Interactive river watershed explorer for local field data.</h3>
+          <span className="pv-kicker">Environmental data · Spring term</span>
+          <h3>Explore river water-quality data by season.</h3>
           <p className="pv-lead">
-            A lightweight client-side study tool helping undergraduate lab teams inspect seasonal water quality trends without database setup.
+            A browser-based tool that helps lab teams compare seasonal water-quality readings, with no database to set up.
           </p>
           <div className="pv-btn-row">
             <button type="button" className="pv-btn pv-btn-primary">
-              Launch dataset explorer <span aria-hidden="true">→</span>
+              Open the explorer <span aria-hidden="true">→</span>
             </button>
             <button type="button" className="pv-btn pv-btn-secondary">
-              Read lab write-up
+              Read the write-up
             </button>
           </div>
         </div>
 
         <aside className="pv-card pv-student-meta">
-          <span className="pv-card-eyebrow">PROJECT BRIEF</span>
+          <span className="pv-card-eyebrow">Project details</span>
           <dl className="pv-dl">
             <div>
               <dt>Stations</dt>
@@ -82,7 +82,7 @@ export function StudentProjectPreview() {
             </div>
             <div>
               <dt>Milestone</dt>
-              <dd>Week 10 / 12</dd>
+              <dd>Week 10 of 12</dd>
             </div>
           </dl>
         </aside>
@@ -90,10 +90,10 @@ export function StudentProjectPreview() {
 
       <section className="pv-student-problem" aria-label="Problem statement and features">
         <article className={`pv-problem-box${activeTab === 'Problem' ? ' is-focused' : ''}`}>
-          <span className="pv-card-eyebrow">PROBLEM STATEMENT</span>
+          <span className="pv-card-eyebrow">The problem</span>
           <h4>Field spreadsheets are hard to compare across seasons.</h4>
           <p>
-            Student lab groups collect weekly river readings in inconsistent spreadsheets, making anomalies and multi-station comparisons slow to verify before lab reviews.
+            Lab groups record weekly river readings in spreadsheets that all look different, so spotting unusual values and comparing stations takes too long.
           </p>
         </article>
 
@@ -113,7 +113,7 @@ export function StudentProjectPreview() {
 
       <section className="pv-student-team" aria-label="Project team">
         <div className="pv-section-head">
-          <h4>Team &amp; responsibilities</h4>
+          <h4>Team</h4>
           <span className="pv-meta">Advisor: Dr. E. Alvarez</span>
         </div>
         <div className="pv-grid-3">
@@ -132,3 +132,5 @@ export function StudentProjectPreview() {
     </div>
   )
 }
+
+export default StudentProjectPreview

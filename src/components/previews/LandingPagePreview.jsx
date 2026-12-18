@@ -4,26 +4,26 @@ const NAV_ITEMS = ['Product', 'Workflow', 'Pricing']
 
 const FEATURES = [
   {
-    tag: '01 · Planning',
-    title: 'Outcome-led roadmaps',
-    body: 'Group quarterly milestones by customer impact rather than noisy ticket lists.',
+    tag: 'Planning',
+    title: 'Roadmaps by outcome',
+    body: 'Group milestones by customer impact instead of long ticket lists.',
   },
   {
-    tag: '02 · Critique',
-    title: 'Anchored design notes',
-    body: 'Leave decisions directly beside live tokens and layout specifications.',
+    tag: 'Collaboration',
+    title: 'Feedback in context',
+    body: 'Leave comments next to the exact component or spec they refer to.',
   },
   {
-    tag: '03 · Handoff',
-    title: 'Versioned token export',
-    body: 'Sync light, dark, and typographic scales straight to engineering repos.',
+    tag: 'Handoff',
+    title: 'Design token export',
+    body: 'Send color and type tokens to your codebase in one step.',
   },
 ]
 
 const WORKSPACE_ROWS = [
-  { task: 'Token contrast audit', owner: 'Design Systems', status: 'Ready' },
-  { task: 'Navigation keyboard pass', owner: 'Frontend', status: 'In review' },
-  { task: 'Checkout copy polish', owner: 'Editorial', status: 'Scheduled' },
+  { task: 'Review color contrast', owner: 'Design', status: 'Ready' },
+  { task: 'Test keyboard navigation', owner: 'Engineering', status: 'In review' },
+  { task: 'Update checkout copy', owner: 'Content', status: 'Scheduled' },
 ]
 
 export function LandingPagePreview() {
@@ -33,7 +33,7 @@ export function LandingPagePreview() {
   return (
     <div className="pv-shell pv-landing">
       <header className="pv-topbar">
-        <span className="pv-wordmark">fieldwork<span className="pv-dot">.</span></span>
+        <span className="pv-wordmark">planly<span className="pv-dot">.</span></span>
         <nav className="pv-nav" aria-label="SaaS landing navigation">
           {NAV_ITEMS.map((item, index) => (
             <button
@@ -60,25 +60,25 @@ export function LandingPagePreview() {
 
       <section className="pv-landing-hero">
         <div className="pv-landing-hero-copy">
-          <span className="pv-kicker">Calm workspace software · v2.4</span>
-          <h3>Ship product decisions without the noise.</h3>
+          <span className="pv-kicker">Project planning for small teams</span>
+          <h3>Plan, review and ship in one place.</h3>
           <p className="pv-lead">
-            Organize specs, design critique, and release checklists in one structured place built for small product teams.
+            Keep specs, design feedback and release checklists together, so everyone knows what to work on next.
           </p>
           <div className="pv-btn-row">
             <button type="button" className="pv-btn pv-btn-primary">
               Start free trial <span aria-hidden="true">→</span>
             </button>
             <button type="button" className="pv-btn pv-btn-secondary">
-              Explore live workspace
+              View demo
             </button>
           </div>
         </div>
 
         <div className="pv-product-mockup" aria-label="Product interface preview">
           <div className="pv-mockup-bar">
-            <span className="pv-badge">CYCLE 08</span>
-            <span className="pv-meta">12 active specs · {planCycle} workspace</span>
+            <span className="pv-badge">Sprint 8</span>
+            <span className="pv-meta">12 open tasks · {planCycle} plan</span>
           </div>
           <div className="pv-mockup-list">
             {WORKSPACE_ROWS.map((row) => (
@@ -96,7 +96,7 @@ export function LandingPagePreview() {
 
       <section className="pv-landing-features" aria-label="Key capabilities">
         <div className="pv-section-head">
-          <h4>Built for steady product cadence</h4>
+          <h4>Everything your team needs</h4>
           <span>{NAV_ITEMS[activeNav]} overview</span>
         </div>
         <div className="pv-grid-3">
@@ -112,11 +112,13 @@ export function LandingPagePreview() {
 
       <section className="pv-cta-banner">
         <div>
-          <span className="pv-kicker">Ready in minutes</span>
-          <h4>Bring your team’s design and engineering notes together.</h4>
+          <span className="pv-kicker">Get started</span>
+          <h4>Bring your team’s work together.</h4>
         </div>
         <button type="button" className="pv-btn pv-btn-primary">Create workspace</button>
       </section>
     </div>
   )
 }
+
+export default LandingPagePreview

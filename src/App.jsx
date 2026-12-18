@@ -89,11 +89,10 @@ function Brand() {
   )
 }
 
-function SectionHeading({ number, eyebrow, title, children }) {
+function SectionHeading({ title, children }) {
   return (
     <div className="section-heading">
       <div className="section-heading-main">
-        <span className="section-number">{number} / {eyebrow}</span>
         <h2>{title}</h2>
       </div>
       {children && <div className="section-heading-aside">{children}</div>}
@@ -104,7 +103,7 @@ function SectionHeading({ number, eyebrow, title, children }) {
 function PaletteSwatches({ palette, onCopy, compact = false }) {
   return (
     <div className={`swatches${compact ? ' swatches-compact' : ''}`}>
-      {palette.colors.map((color, index) => (
+      {palette.colors.map((color) => (
         <button
           type="button"
           className="swatch"
@@ -121,8 +120,7 @@ function PaletteSwatches({ palette, onCopy, compact = false }) {
               <span className="swatch-hex">{color.hex}</span>
             </span>
           )}
-          {compact && <span className="hero-swatch-index">0{index + 1}</span>}
-        </button>
+                  </button>
       ))}
     </div>
   )
@@ -132,11 +130,11 @@ function DesignGuidancePanel({ guidance }) {
   return (
     <details className="design-guidance">
       <summary>
-        <span>Design-system guidance</span>
-        <span>{guidance.length} topics · recommendations, not grades</span>
+        <span>Design guidance</span>
+        <span>{guidance.length} topics</span>
       </summary>
       <p className="design-guidance-note">
-        Use these prompts with your brand, audience, and product requirements; automated guidance cannot replace design judgment.
+        Suggestions based on your palette and fonts. Check them against your brand and audience.
       </p>
       <div className="design-guidance-grid">
         {guidance.map(({ id, title, kind, recommendation }) => (
@@ -499,36 +497,34 @@ function App() {
             <a href="#preview" onClick={(event) => navigateToSection(event, 'preview')}>Preview</a>
           </div>
           <a className="nav-cta" href="#colors" onClick={(event) => navigateToSection(event, 'colors')}>
-            Find your palette <ArrowIcon diagonal />
+            Open generator <ArrowIcon />
           </a>
         </div>
       </nav>
 
       <section className="hero page-wrap" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <span className="eyebrow"><span className="eyebrow-dot" /> A little clarity for your next project</span>
-          <h1 id="hero-title">Good design starts with <em>the right choices.</em></h1>
-          <p className="hero-description">A thoughtful starting point for your next big idea. Find colors that belong together and type that feels just right.</p>
+          <h1 id="hero-title">Color palettes and font pairings, <em>ready to use.</em></h1>
+          <p className="hero-description">Generate a palette from a mood and seed color, pick a matching font pairing, preview both on a sample page, and copy the CSS.</p>
           <div className="hero-actions">
             <a
               className="button button-dark"
               href="#colors"
               onClick={(event) => navigateToSection(event, 'colors')}
             >
-              Explore palettes <ArrowIcon />
+              Generate a palette <ArrowIcon />
             </a>
             <a
               className="text-link"
               href="#typography"
               onClick={(event) => navigateToSection(event, 'typography')}
             >
-              Explore typography <ArrowIcon />
+              Browse font pairings <ArrowIcon />
             </a>
           </div>
-          <div className="hero-caption"><span className="caption-line" /> A good place to begin, for makers of all kinds.</div>
         </div>
         <div className="hero-art">
-          <div className="hero-art-top"><span>PALETTE STUDY</span><span>{schemeLabels[scheme].toUpperCase()}</span></div>
+          <div className="hero-art-top"><span>Current palette</span><span>{schemeLabels[scheme]}</span></div>
           <PaletteSwatches
             palette={heroPalette}
             compact
@@ -539,22 +535,20 @@ function App() {
             href="#colors"
             onClick={(event) => navigateToSection(event, 'colors')}
           >
-            <span className="hero-note-index">01</span>
-            <span><strong>{displayPalette.name}</strong><small>Edit seed, mood, and harmony below.</small></span>
+            <span><strong>{displayPalette.name}</strong><small>Edit seed, mood, and scheme below.</small></span>
             <span className="hero-art-arrow"><ArrowIcon diagonal /></span>
           </a>
-          <div className="hero-art-stamp" aria-hidden="true">P.</div>
         </div>
       </section>
 
       <section className="content-section colors-section" id="colors">
         <div className="page-wrap">
-          <SectionHeading number="01" eyebrow="COLOR PALETTES" title="Start with a feeling.">
-            <p>Good color isn’t complicated. Start with a mood, then make it yours.</p>
+          <SectionHeading title="Generate a color palette">
+            <p>Pick a mood and project type, or enter your own seed color.</p>
           </SectionHeading>
           <div className="palette-card">
             <div className="palette-card-top">
-              <div><span className="palette-label">YOUR PALETTE</span><h3>{displayPalette.name}</h3></div>
+              <div><span className="palette-label">Current palette</span><h3>{displayPalette.name}</h3></div>
               <button type="button" className="button button-outline" onClick={handleGenerateClick}>
                 <span className="refresh-icon" aria-hidden="true">↻</span> Generate palette
               </button>
@@ -630,8 +624,9 @@ function App() {
               palette={displayPalette}
               onCopy={(hex) => copyToClipboard(hex, `${hex} copied to clipboard`)}
             />
-            <div className="palette-explanation" aria-label="Palette recommendation explanation">
-              <p><strong>Why these colors work:</strong> {palette.explanation.harmony}</p>
+            <details className="palette-explanation" aria-label="Palette recommendation explanation">
+              <summary>Why these colors work</summary>
+              <p>{palette.explanation.harmony}</p>
               <p><strong>{mood} mood:</strong> {palette.explanation.mood}</p>
               <p><strong>{designContext.replace(/-/g, ' ')} context:</strong> {palette.explanation.context}</p>
               <p>
@@ -639,7 +634,7 @@ function App() {
                 {' '}Secondary - {palette.explanation.roles.secondary}
                 {' '}Accent - {palette.explanation.roles.accent}
               </p>
-            </div>
+            </details>
             <AccessibilityReport report={accessibilityReport} />
             <div className="palette-card-bottom">
               <span>{displayPalette.mood.replace(/-/g, ' ')}</span>
@@ -655,7 +650,7 @@ function App() {
                   </button>
                 ))}
               </div>
-              <span>Click any color to copy its HEX value</span>
+              <span>Click a color to copy its HEX</span>
             </div>
           </div>
         </div>
@@ -663,14 +658,14 @@ function App() {
 
       <section className="content-section type-section" id="typography">
         <div className="page-wrap">
-          <SectionHeading number="02" eyebrow="TYPE PAIRINGS" title="Words have a voice.">
-            <p>Pair a confident headline with a body that’s a pleasure to read.</p>
+          <SectionHeading title="Choose a font pairing">
+            <p>Heading and body fonts matched to your project type.</p>
           </SectionHeading>
           {pairing ? (
             <div className="type-card">
               <div className="type-sample">
                 <span className="type-category">
-                  {classification.detailedClassification.toUpperCase()} · {pairing.headingFont.toUpperCase()} + {pairing.bodyFont.toUpperCase()}
+                  {classification.detailedClassification} · {pairing.headingFont} + {pairing.bodyFont}
                 </span>
                 <h3 className="type-sample-heading">
                   {pairing.headingFont} sets the tone for {designContext.replace(/-/g, ' ')}.
@@ -734,8 +729,8 @@ function App() {
               <div className="type-details">
                 <span className="type-pairing-count">
                   {recommendedIndex >= 0
-                    ? `PAIRING ${String(recommendedIndex + 1).padStart(2, '0')} / ${String(recommendedPairings.length).padStart(2, '0')} · RECOMMENDED`
-                    : `PAIRING ${String(allPairingIndex + 1).padStart(2, '0')} / ${String(fontPairings.items.length).padStart(2, '0')} · PRESERVED`}
+                    ? `Pairing ${recommendedIndex + 1} of ${recommendedPairings.length} · Recommended`
+                    : `Pairing ${allPairingIndex + 1} of ${fontPairings.items.length} · Not in recommended set`}
                 </span>
                 <label className="font-pairing-picker">
                   <span>Choose a pairing</span>
@@ -762,29 +757,29 @@ function App() {
                   </select>
                 </label>
                 <div className="font-detail">
-                  <span>HEADING · {classification.headingCategory.toUpperCase()}</span>
+                  <span>Heading · {classification.headingCategory}</span>
                   <strong>{pairing.headingFont}</strong>
                   <small>
                     {classification.headingStyle} · Suggested weights: {classification.headingWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}
                   </small>
                 </div>
                 <div className="font-detail">
-                  <span>BODY · {classification.bodyCategory.toUpperCase()}</span>
+                  <span>Body · {classification.bodyCategory}</span>
                   <strong>{pairing.bodyFont}</strong>
                   <small>
                     {classification.bodyStyle} · Suggested weights: {classification.bodyWeights.join(' / ')} · {fontMetadataVerified ? 'verified' : 'unverified'}
                   </small>
                 </div>
                 <div className="pairing-guidance">
-                  <span>CLASSIFICATION & CONTRAST</span>
+                  <span>Classification and contrast</span>
                   <p>{classification.contrastMechanism}</p>
-                  <span>WHY IT WORKS</span>
+                  <span>Why it works</span>
                   <p>{pairing.whyItWorks}</p>
-                  <span>RECOMMENDED CATEGORIES</span>
+                  <span>Best for</span>
                   <p>{pairing.recommendedCategories.join(' · ')}</p>
                   {Array.isArray(pairing.warnings) && pairing.warnings.length > 0 && (
                     <>
-                      <span>WEIGHT & USAGE NOTES</span>
+                      <span>Weight and usage notes</span>
                       <p>{pairing.warnings.join(' ')}</p>
                     </>
                   )}
@@ -804,7 +799,7 @@ function App() {
                     onClick={explorePairing}
                     disabled={recommendedPairings.length === 0 || (recommendedIndex >= 0 && recommendedPairings.length < 2)}
                   >
-                    Explore another <ArrowIcon />
+                    Next pairing <ArrowIcon />
                   </button>
                 </div>
               </div>
@@ -819,8 +814,8 @@ function App() {
 
       <section className="content-section preview-section" id="preview">
         <div className="page-wrap">
-          <SectionHeading number="03" eyebrow="IN CONTEXT" title="See the whole picture.">
-            <p>A palette and type pairing, together in their natural habitat.</p>
+          <SectionHeading title="Preview on a real page">
+            <p>Your palette and fonts applied to a sample page.</p>
           </SectionHeading>
           <WebsitePreview
             palette={activePalette}
@@ -837,23 +832,22 @@ function App() {
       <section className="export-section">
         <div className="page-wrap export-layout">
           <div className="export-copy">
-            <span className="section-number">04 / TAKE IT WITH YOU</span>
-            <h2>Yours to make<br /><em>something with.</em></h2>
-            <p>Copy light and dark color tokens with your selected type scale and fallback stacks. Light is the default; set data-theme="dark" to use dark colors.</p>
+            <h2>Export your design tokens</h2>
+            <p>CSS variables for light and dark colors, your type scale, and font fallbacks. Light is the default; set data-theme="dark" on a parent element for dark colors.</p>
             <button type="button" className="button button-light" onClick={() => copyToClipboard(exportCss, 'Design tokens copied to clipboard')}>
-              Copy CSS variables <span className="copy-icon" aria-hidden="true">⧉</span>
+              Copy CSS <span className="copy-icon" aria-hidden="true">⧉</span>
             </button>
           </div>
           <div className="code-card" aria-label="CSS variables preview">
-            <div className="code-card-bar"><span><i /> YOUR DESIGN TOKENS</span><span>CSS</span></div>
+            <div className="code-card-bar"><span><i /> design-tokens.css</span><span>CSS</span></div>
             <pre><code>{exportCss}</code></pre>
-            <div className="code-card-footer"><span>Light + dark colors · active type pairing</span><span>READY TO USE</span></div>
+            <div className="code-card-footer"><span>Light + dark colors · active type pairing</span><span>Ready to use</span></div>
           </div>
         </div>
       </section>
 
       <footer className="site-footer">
-        <div className="page-wrap footer-inner"><Brand /><span>Good choices, made a little easier.</span><span>Made for the next thing you make. © 2025</span></div>
+        <div className="page-wrap footer-inner"><Brand /><span>Color palette and font pairing generator</span><span>© 2026 Palette</span></div>
       </footer>
       <div className={`toast${notice ? ' toast-visible' : ''}`} role="status" aria-live="polite">{notice}</div>
     </main>
